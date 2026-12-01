@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-label="Turismo Satipo: coatí y marcador de viaje">
+  <title>Turismo Satipo · Coatí</title>
+  <path d="M64 5C36.4 5 14 26.8 14 54c0 34.6 50 68 50 68s50-33.4 50-68C114 26.8 91.6 5 64 5Z" fill="#155343"/>
+  <circle cx="64" cy="52" r="40" fill="#FFF6DF"/>
+  <g stroke="#68442F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80 78c17-9 22-34 12-51-3-5-8-4-9 1 7 18 4 32-10 41Z" fill="#C18A55"/>
+    <path d="m87 33 10 3m-8 10 10 2m-13 10 9 5" stroke="#795036" stroke-width="5"/>
+    <circle cx="37" cy="34" r="10" fill="#BA8250"/>
+    <circle cx="74" cy="34" r="10" fill="#BA8250"/>
+    <path d="M28 52c0-15 12-25 28-25s29 12 29 27c0 15-13 32-29 32S28 67 28 52Z" fill="#B78352"/>
+    <path d="M31 46c7-5 15-5 24 5 10-11 19-10 27-4-3 15-13 26-26 30-12-4-22-16-25-31Z" fill="#FFE8BD" stroke="none"/>
+    <path d="M38 48q7-6 15 1m9 0q7-6 13 0" stroke="#76513A" stroke-width="8"/>
+    <path d="M49 54c5-4 11-3 14 2l7 16c-1 8-8 13-15 13s-12-5-12-12Z" fill="#F2D39F"/>
+    <path d="M49 74q7-6 14 0-2 7-7 7t-7-7Z" fill="#4E362B" stroke-width="2"/>
+  </g>
+  <circle cx="45" cy="48" r="3.4" fill="#382C25"/>
+  <circle cx="69" cy="48" r="3.4" fill="#382C25"/>
+  <circle cx="44" cy="47" r="1.2" fill="#FFFDF6"/>
+  <circle cx="68" cy="47" r="1.2" fill="#FFFDF6"/>
+  <path d="M50 98h15a5 5 0 0 1 0 10h-7m2-4-4 4 4 4" stroke="#FFD16C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="98" r="3" fill="#FFD16C"/>
+</svg>

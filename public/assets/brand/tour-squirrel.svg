@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-label="Turismo Satipo: ardilla y marcador de viaje">
+  <title>Turismo Satipo · Ardilla</title>
+  <path d="M64 5C36.4 5 14 26.8 14 54c0 34.6 50 68 50 68s50-33.4 50-68C114 26.8 91.6 5 64 5Z" fill="#155343"/>
+  <circle cx="64" cy="52" r="40" fill="#FFF6DF"/>
+  <g stroke="#6D4027" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 76c24-5 30-31 16-46-10-11-27-7-27 5 0 10 14 12 17 4 9 9 4 22-10 24Z" fill="#E9952C"/>
+    <path d="M80 30c8-1 15 7 15 14" stroke="#FFD679" stroke-width="4"/>
+    <path d="M38 40c-9-3-11-16-4-20 7-3 15 7 14 16M65 35c-1-11 6-19 13-15 7 5 4 17-3 21" fill="#ED9D35"/>
+    <path d="m35 27 6 8m33-8-4 8" stroke="#F9D092" stroke-width="5"/>
+    <path d="M27 54c0-17 12-29 29-29 20 0 32 13 32 30 0 20-13 31-31 31-19 0-30-12-30-32Z" fill="#ED9D35"/>
+    <path d="m48 28 7-7 4 7 8-5-1 9" fill="#ED9D35"/>
+    <path d="M34 59c8-8 16-4 23 1 9-7 19-8 24 1 7 14-9 25-24 25S28 73 34 59Z" fill="#FFE7AD" stroke="none"/>
+    <path d="m38 43 9-3m17 0 9 3"/>
+    <path d="M51 64q6-4 12 0l-6 7Z" fill="#6D4027" stroke-width="2"/>
+    <path d="M57 71v4m-7 0q7 8 14 0" stroke-width="2.5"/>
+  </g>
+  <ellipse cx="44" cy="53" rx="5.2" ry="6.5" fill="#4F3024"/>
+  <ellipse cx="69" cy="53" rx="5.2" ry="6.5" fill="#4F3024"/>
+  <circle cx="42.5" cy="51" r="1.8" fill="#FFFDF6"/>
+  <circle cx="67.5" cy="51" r="1.8" fill="#FFFDF6"/>
+  <path d="M50 98h15a5 5 0 0 1 0 10h-7m2-4-4 4 4 4" stroke="#FFD16C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="98" r="3" fill="#FFD16C"/>
+</svg>
