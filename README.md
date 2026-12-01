@@ -50,11 +50,15 @@ Aplica [db/setup.sql](db/setup.sql) en un proyecto dedicado de Supabase. Crea pe
 | `GEMINI_API_KEY` | Clave privada de Gemini para preguntas que requieren generación. |
 | `GEMINI_MODEL` | Modelo habilitado en la cuenta; predeterminado `gemini-3.5-flash-lite`. |
 | `SUPABASE_URL` | Dirección del proyecto dedicado de Supabase. |
-| `SUPABASE_ANON_KEY` | Clave usada por el servidor para Supabase Auth. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Clave privilegiada, exclusivamente en el servidor. Nunca va en archivos públicos. |
+| `SUPABASE_PUBLISHABLE_KEY` | Clave moderna `sb_publishable_…` usada por el servidor para Supabase Auth. |
+| `SUPABASE_SECRET_KEY` | Clave moderna privilegiada `sb_secret_…`, exclusivamente en el servidor. Nunca va en archivos públicos. |
+| `SUPABASE_ANON_KEY` | Compatibilidad legacy cuando falta `SUPABASE_PUBLISHABLE_KEY`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Compatibilidad legacy cuando falta `SUPABASE_SECRET_KEY`; exclusivamente en el servidor. |
 | `PUBLIC_URL` | Origen de la web, utilizado para el enlace de confirmación del correo. |
 
 El modelo predeterminado `gemini-3.5-flash-lite` corresponde al código estable de la [documentación oficial de Google](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite), verificada el 1 de diciembre de 2026. `GEMINI_MODEL` permite seleccionar otro modelo habilitado en la cuenta.
+
+Se prefieren las claves modernas de Supabase. Cada petición lleva `apikey`; `Authorization: Bearer` se reserva para el token del usuario o una clave JWT legacy. Las claves modernas no son JWT y no se envían como bearer, según la [documentación oficial de claves API](https://supabase.com/docs/guides/api/api-keys). Esta aplicación conserva ambas claves configuradas en el servidor y no las devuelve en su API pública.
 
 Mantén la confirmación de correo en Supabase Auth. En la configuración de URLs, añade el origen de producción y la dirección local que se utilizará a las redirecciones permitidas. `PUBLIC_URL` debe corresponder al entorno que envía el correo. Al regresar del enlace, la web entrega los tokens de confirmación a su servidor, retira el fragmento de la dirección y recibe una cookie `HttpOnly`. Si la configuración de cuentas falta, la guía pública continúa disponible y el registro se identifica como pendiente de conexión.
 

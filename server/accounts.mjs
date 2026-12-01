@@ -9,7 +9,10 @@ const MAX_BODY=3*1024*1024;
 const attempts=new Map();
 class APIError extends Error { constructor(status,message){super(message);this.status=status;} }
 const json=(body,status=200,cookies=[])=>{const headers=new Headers({'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Vary':'Cookie'});for(const c of cookies)headers.append('Set-Cookie',c);return new Response(JSON.stringify(body),{status,headers});};
-const configured=e=>Boolean(e.SUPABASE_URL&&e.SUPABASE_ANON_KEY&&e.SUPABASE_SERVICE_ROLE_KEY);
+const publicKey=e=>e.SUPABASE_PUBLISHABLE_KEY||e.SUPABASE_ANON_KEY;
+const secretKey=e=>e.SUPABASE_SECRET_KEY||e.SUPABASE_SERVICE_ROLE_KEY;
+const modernKey=key=>/^sb_(?:publishable|secret)_/.test(key);
+const configured=e=>Boolean(e.SUPABASE_URL&&publicKey(e)&&secretKey(e));
 const normalize=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function cookieOptions(request,env){return `Path=/; HttpOnly; SameSite=Lax${new URL(request.url).protocol==='https:'||env.NODE_ENV==='production'?'; Secure':''}`;}
 function clearCookie(request,env){return `${COOKIE}=; Max-Age=0; ${cookieOptions(request,env)}`;}
@@ -39,8 +42,13 @@ function limit(request){
  attempts.set(ip,value&&now-value.at<600000?{at:value.at,count:value.count+1}:{at:now,count:1});
 }
 async function call(env,path,{method='GET',body,service=false,token,headers={}}={}){
- const key=service?env.SUPABASE_SERVICE_ROLE_KEY:env.SUPABASE_ANON_KEY;
- return fetch(env.SUPABASE_URL.replace(/\/$/,'')+path,{method,headers:{apikey:key,Authorization:'Bearer '+(token||key),...(body instanceof Uint8Array?{}:{'Content-Type':'application/json'}),...headers},...(body!==undefined?{body:body instanceof Uint8Array?body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
+ const key=service?secretKey(env):publicKey(env),bearer=token||(!modernKey(key)?key:null);
+ const requestHeaders=new Headers({...(body instanceof Uint8Array?{}:{'Content-Type':'application/json'}),...headers});
+ requestHeaders.set('apikey',key);requestHeaders.delete('Authorization');
+ // Modern API keys identify the application via apikey; only user JWTs and
+ // legacy JWT API keys belong in the Authorization bearer header.
+ if(bearer&&!modernKey(bearer))requestHeaders.set('Authorization','Bearer '+bearer);
+ return fetch(env.SUPABASE_URL.replace(/\/$/,'')+path,{method,headers:requestHeaders,...(body!==undefined?{body:body instanceof Uint8Array?body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
 }
 async function getJSON(response){try{return await response.json();}catch{return null;}}
 async function userForToken(env,token){

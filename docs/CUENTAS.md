@@ -4,7 +4,11 @@ El servidor utiliza Supabase Auth, PostgreSQL y un depósito privado de imágene
 
 ## Configuración
 
-Aplicar `db/setup.sql` en el proyecto dedicado. Configurar `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` como variables privadas del servicio. `PUBLIC_URL` fija la dirección pública utilizada en los correos de registro; si falta se usa el origen de la petición. Añadir ese dominio HTTPS a los redirect URLs permitidos por Supabase Auth. No desactivar la confirmación de correo para simular registros completos.
+Aplicar `db/setup.sql` en el proyecto dedicado. Configurar `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`) y `SUPABASE_SECRET_KEY` (`sb_secret_…`) como variables del servidor. La clave secreta se guarda exclusivamente como variable privada del servicio. Como compatibilidad, si falta una variable moderna se usa `SUPABASE_ANON_KEY` o `SUPABASE_SERVICE_ROLE_KEY`, respectivamente. Cuando existen ambas, tiene prioridad la moderna; puede migrarse cada clave por separado.
+
+Todas las solicitudes a Supabase llevan la clave de aplicación en `apikey`. Las claves modernas no son JWT y nunca van en `Authorization: Bearer`. Ese encabezado contiene el JWT de la sesión al validar al usuario; en la compatibilidad legacy también se utiliza para las antiguas claves JWT. El perfil, el RPC y el almacenamiento privado utilizan la clave privilegiada solo después de validar al usuario y su autorización. La API del aplicativo no exporta claves de configuración. Fuente: [Supabase, claves API](https://supabase.com/docs/guides/api/api-keys).
+
+`PUBLIC_URL` fija la dirección pública utilizada en los correos de registro; si falta se usa el origen de la petición. Añadir ese dominio HTTPS a los redirect URLs permitidos por Supabase Auth. No desactivar la confirmación de correo para simular registros completos.
 
 El servidor sirve `accountAPI(request, env)` desde `server/accounts.mjs`. Al reenviar respuestas hay que conservar todos los encabezados de `Set-Cookie`; el módulo usa una única cookie de sesión `ts_session`, `HttpOnly`, `SameSite=Lax`, `Path=/` y `Secure` en producción/HTTPS. La cookie dura como máximo 30 días; en cada petición se comprueba el token mediante Supabase Get User. Un token inválido puede renovarse con el refresh token, y si no se puede renovar se elimina la cookie. Ningún token de sesión se devuelve en JSON al navegador.
 
