@@ -1,0 +1,1197 @@
+{
+  "version": 2,
+  "method": "reference_examples_and_retrieval_not_model_fine_tuning",
+  "priorityLanguages": [
+    "es",
+    "ashaninka",
+    "quechua",
+    "en"
+  ],
+  "faqs": [
+    {
+      "id": "hello",
+      "questions": {
+        "es": [
+          "Hola",
+          "Buenos días"
+        ],
+        "en": [
+          "Hello",
+          "Hi"
+        ]
+      },
+      "answers": {
+        "es": "¡Hola! Puedo ayudarte con rutas, miradores, cataratas, fotos y el boletín de Satipo. ¿Qué te gustaría explorar?",
+        "en": "Hello! I can help you explore Satipo routes, viewpoints, waterfalls, photos and the visitor bulletin. What would you like to discover?"
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "viewpoints",
+      "questions": {
+        "es": [
+          "Mirador",
+          "¿Qué miradores puedo visitar?"
+        ],
+        "en": [
+          "Viewpoints",
+          "Which viewpoints can I visit?"
+        ]
+      },
+      "answers": {
+        "es": "El boletín incluye Mirador Cerro Satélite (Satipo, p. 2), Mirador San Juan Bautista (ruta Llaylla, p. 5) y Bosque de Piedras y Mirador El Waly (Pampa Hermosa, p. 8). Confirma el acceso con un operador local.",
+        "en": "The bulletin lists Mirador Cerro Satélite (Satipo, p. 2), Mirador San Juan Bautista (Llaylla route, p. 5), and Bosque de Piedras y Mirador El Waly (Pampa Hermosa, p. 8). Check current access with a local operator."
+      },
+      "source": {
+        "title": "Boletín Turístico 2025",
+        "pages": [
+          2,
+          5,
+          8
+        ]
+      }
+    },
+    {
+      "id": "waterfalls",
+      "questions": {
+        "es": [
+          "Cataratas",
+          "¿Qué cataratas puedo conocer?"
+        ],
+        "en": [
+          "Waterfalls",
+          "Which waterfalls can I visit?"
+        ]
+      },
+      "answers": {
+        "es": "Puedes consultar La Resistencia en la ruta Satipo (p. 2), Santa Clara en Llaylla (p. 5) y Gallito de las Rocas en Pampa Hermosa (p. 8). El boletín no confirma las condiciones actuales de acceso.",
+        "en": "Explore La Resistencia on the Satipo route (p. 2), Santa Clara in Llaylla (p. 5), and Gallito de las Rocas in Pampa Hermosa (p. 8). The bulletin does not confirm current access conditions."
+      },
+      "source": {
+        "title": "Boletín Turístico 2025",
+        "pages": [
+          2,
+          5,
+          8
+        ]
+      }
+    },
+    {
+      "id": "satipo-tour",
+      "questions": {
+        "es": [
+          "¿Qué incluye el tour Satipo?",
+          "Tour Satipo"
+        ],
+        "en": [
+          "What is included in the Satipo tour?",
+          "Satipo tour"
+        ]
+      },
+      "answers": {
+        "es": "La ruta publicada incluye Plaza de Armas, Petroglifos de Huanacaure, La Resistencia, Las Garzas, Parque Escultural El Águila, Cerro Satélite y una cafetería local. Puedes elegir las paradas en Explorar.",
+        "en": "The published route includes Plaza de Armas, Petroglifos de Huanacaure, La Resistencia, Las Garzas, Parque Escultural El Águila, Cerro Satélite and a local café. Choose your stops under Explorar."
+      },
+      "source": {
+        "title": "Boletín Turístico 2025",
+        "pages": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "districts",
+      "questions": {
+        "es": [
+          "¿Qué distritos aparecen en el boletín?",
+          "Distritos"
+        ],
+        "en": [
+          "Which districts are in the bulletin?",
+          "Districts"
+        ]
+      },
+      "answers": {
+        "es": "El boletín presenta rutas de Satipo, Río Negro, Mazamari, Llaylla, Pangoa, Coviriali, Pampa Hermosa y Río Tambo.",
+        "en": "The bulletin presents routes for Satipo, Río Negro, Mazamari, Llaylla, Pangoa, Coviriali, Pampa Hermosa and Río Tambo."
+      },
+      "source": {
+        "title": "Boletín Turístico 2025",
+        "pages": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "id": "maps",
+      "questions": {
+        "es": [
+          "¿Cómo sigo una ruta?",
+          "Google Maps"
+        ],
+        "en": [
+          "How do I follow a route?",
+          "Google Maps directions"
+        ]
+      },
+      "answers": {
+        "es": "Selecciona tus paradas en Explorar y pulsa Seguir en Google Maps. Los itinerarios largos se abren por tramos. Las búsquedas usan nombres de lugares; confirma el destino y los accesos antes de salir.",
+        "en": "Choose stops under Explorar and open Seguir en Google Maps. Longer itineraries open in sections. Searches use place names, so confirm the destination and access before travelling."
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "offline",
+      "questions": {
+        "es": [
+          "¿Funciona sin internet?",
+          "¿Cómo descargo la ruta?"
+        ],
+        "en": [
+          "Does it work offline?",
+          "How do I download a route?"
+        ]
+      },
+      "answers": {
+        "es": "Guarda la guía sin conexión y descarga el itinerario. El itinerario contiene paradas y enlaces, no un trazado GPS. Para navegar sin señal debes descargar también el mapa de la zona desde la app Google Maps. La conversación generativa necesita internet.",
+        "en": "Save the guide for offline use and download your itinerary. The itinerary contains stops and links, not a GPS track. For offline navigation, also download the area in the Google Maps app. Generative conversation needs internet."
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "photos",
+      "questions": {
+        "es": [
+          "¿Cómo guardo una foto en el mapa?",
+          "Fotos con GPS"
+        ],
+        "en": [
+          "How do I add a photo to the map?",
+          "GPS photos"
+        ]
+      },
+      "answers": {
+        "es": "En Mi mapa pulsa Foto con mi ubicación, permite el GPS y toma o elige una foto del lugar donde estás. La app usa la posición actual del dispositivo, no la ubicación histórica de una foto antigua.",
+        "en": "Under Mi mapa, select Foto con mi ubicación, allow GPS access and take or select a photo of your current location. The app uses your current device position, not the historical location of an old photo."
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "photo-storage",
+      "questions": {
+        "es": [
+          "¿Dónde se guardan mis fotos?",
+          "Privacidad de las fotos"
+        ],
+        "en": [
+          "Where are my photos stored?",
+          "Photo privacy"
+        ]
+      },
+      "answers": {
+        "es": "Las fotos se guardan en el navegador de este dispositivo. No se publican en una galería compartida. Puedes exportarlas o eliminarlas desde Mi mapa; no se sincronizan automáticamente con otros equipos.",
+        "en": "Photos stay in this device’s browser. They are not published to a shared gallery. You can export or delete them under Mi mapa; they do not automatically sync across devices."
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "operators",
+      "questions": {
+        "es": [
+          "¿Cómo contacto a un operador?",
+          "Agencias de turismo"
+        ],
+        "en": [
+          "How do I contact a tour operator?",
+          "Tour operators"
+        ]
+      },
+      "answers": {
+        "es": "El directorio de la web incluye contactos del boletín 2025, como Turismo Zumag Perú, El Tunche y Asiri Tours. Pulsa su número para llamar y confirma disponibilidad, tarifas y condiciones directamente.",
+        "en": "The website directory includes contacts from the 2025 bulletin, such as Turismo Zumag Perú, El Tunche and Asiri Tours. Tap a phone number to call and confirm availability, prices and conditions directly."
+      },
+      "source": {
+        "title": "Boletín Turístico 2025",
+        "pages": [
+          10
+        ]
+      }
+    },
+    {
+      "id": "coffee",
+      "questions": {
+        "es": [
+          "¿Dónde puedo tomar café?",
+          "Cafeterías"
+        ],
+        "en": [
+          "Where can I have coffee?",
+          "Coffee shops"
+        ]
+      },
+      "answers": {
+        "es": "La página 12 del boletín reúne cafeterías y pizzerías, entre ellas Café Satipo MQ, Cactus y Café y Cafetería Kava. Consulta los contactos de la página y confirma horarios actuales.",
+        "en": "Page 12 lists cafés and pizzerias, including Café Satipo MQ, Cactus y Café and Cafetería Kava. Check the page for contacts and confirm current opening hours."
+      },
+      "source": {
+        "title": "Boletín Turístico 2025",
+        "pages": [
+          12
+        ]
+      }
+    },
+    {
+      "id": "prices",
+      "questions": {
+        "es": [
+          "¿Cuánto cuesta el tour?",
+          "Precios"
+        ],
+        "en": [
+          "How much does the tour cost?",
+          "Prices"
+        ]
+      },
+      "answers": {
+        "es": "No tengo tarifas actuales verificadas. Consulta al operador elegido e indica las paradas, la fecha y cuántas personas viajarán. No puedo confirmar un precio a partir del boletín.",
+        "en": "I do not have verified current prices. Ask your chosen operator and provide your stops, travel date and group size. I cannot confirm a price from the bulletin."
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "hours",
+      "questions": {
+        "es": [
+          "¿A qué hora abren?",
+          "Horarios"
+        ],
+        "en": [
+          "What are the opening hours?",
+          "Opening hours"
+        ]
+      },
+      "answers": {
+        "es": "No tengo horarios actuales confirmados para los atractivos. Contacta al establecimiento o al operador antes de viajar.",
+        "en": "I do not have confirmed current opening hours for the attractions. Contact the venue or operator before travelling."
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "river",
+      "questions": {
+        "es": [
+          "¿Cómo es la ruta Río Tambo?",
+          "Ruta fluvial"
+        ],
+        "en": [
+          "What is the Río Tambo route like?",
+          "River route"
+        ]
+      },
+      "answers": {
+        "es": "La ruta Río Tambo del boletín incluye Puerto Ocopa y un paseo en bote hacia Betania. Coordina el transporte fluvial y el guía local: Google Maps no sustituye la organización de ese recorrido en bote.",
+        "en": "The bulletin’s Río Tambo route includes Puerto Ocopa and a boat trip towards Betania. Arrange river transport and a local guide; Google Maps does not replace planning the boat journey."
+      },
+      "source": {
+        "title": "Boletín Turístico 2025",
+        "pages": [
+          9
+        ]
+      }
+    },
+    {
+      "id": "languages",
+      "questions": {
+        "es": [
+          "¿Qué idiomas puedes usar?",
+          "Idiomas"
+        ],
+        "en": [
+          "Which languages do you support?",
+          "Languages"
+        ]
+      },
+      "answers": {
+        "es": "Puedes elegir español, inglés, asháninka y quechua, o detección automática. En las lenguas originarias uso expresiones y referencias disponibles; las traducciones extensas necesitan revisión por un hablante.",
+        "en": "Choose Spanish, English, Asháninka, Quechua or automatic detection. For Indigenous languages, I use available documented expressions and references; longer translations need review by a speaker."
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "identity",
+      "questions": {
+        "es": [
+          "¿Cómo te llamas?",
+          "¿Eres una persona?"
+        ],
+        "en": [
+          "What is your name?",
+          "Are you a person?"
+        ]
+      },
+      "answers": {
+        "es": "Soy la guía virtual de Satipo. Te ayudo a consultar el boletín y preparar un itinerario; no soy una persona ni un operador turístico.",
+        "en": "I am Satipo’s virtual guide. I help you consult the bulletin and plan an itinerary; I am not a person or a tour operator."
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "voice",
+      "questions": {
+        "es": [
+          "¿Puedes hablar en voz alta?",
+          "Pronunciación"
+        ],
+        "en": [
+          "Can you speak aloud?",
+          "Pronunciation"
+        ]
+      },
+      "answers": {
+        "es": "La lectura y el dictado están disponibles en español e inglés si el navegador los admite. No presento una voz española como pronunciación validada de asháninka o quechua.",
+        "en": "Reading aloud and dictation are available in Spanish and English when supported by your browser. I do not present a Spanish voice as validated Asháninka or Quechua pronunciation."
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "bulletin",
+      "questions": {
+        "es": [
+          "¿Dónde veo el boletín completo?",
+          "PDF original"
+        ],
+        "en": [
+          "Where can I read the full bulletin?",
+          "Original PDF"
+        ]
+      },
+      "answers": {
+        "es": "Abre Boletín 2025. Puedes recorrer sus 13 páginas, ampliar cada imagen o descargar el PDF original.",
+        "en": "Open Boletín 2025. Browse its 13 pages, enlarge a page image or download the original PDF."
+      },
+      "source": {
+        "title": "Funciones de la guía digital de Satipo",
+        "pages": []
+      }
+    },
+    {
+      "id": "arrival",
+      "questions": {
+        "es": [
+          "¿Cómo llegar a Satipo desde Lima?",
+          "¿Cuántas horas hay de Lima a Satipo?"
+        ],
+        "en": [
+          "How do I get to Satipo from Lima?",
+          "How long is the journey from Lima to Satipo?"
+        ]
+      },
+      "answers": {
+        "es": "La guía de PROMPERÚ menciona un viaje terrestre de referencia de 10 a 12 horas desde Lima. No es un tiempo garantizado: confirma ruta, horario y estado de la vía con la empresa de transporte.",
+        "en": "PROMPERU gives a reference road journey of 10 to 12 hours from Lima. This is not guaranteed; confirm the route, schedule and road conditions with the transport company."
+      },
+      "source": {
+        "title": "PROMPERÚ · Ruta de cataratas en Satipo",
+        "pages": [],
+        "url": "https://target2.promperu.gob.pe/blog-viajero/junin/ruta-de-cataratas-en-satipo-5-destinos-que-no-te-puedes-perder"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "season",
+      "questions": {
+        "es": [
+          "¿Cuál es la mejor época para visitar Satipo?",
+          "¿En qué meses conviene viajar?"
+        ],
+        "en": [
+          "When is the best time to visit Satipo?",
+          "Which months are recommended for visiting?"
+        ]
+      },
+      "answers": {
+        "es": "PROMPERÚ recomienda principalmente mayo a septiembre para la ruta de cataratas. Es una orientación estacional, no un pronóstico: revisa el tiempo y confirma el acceso antes de salir.",
+        "en": "PROMPERU mainly recommends May to September for the waterfall route. This is seasonal guidance, not a forecast; check the weather and confirm access before departure."
+      },
+      "source": {
+        "title": "PROMPERÚ · Ruta de cataratas en Satipo",
+        "pages": [],
+        "url": "https://target2.promperu.gob.pe/blog-viajero/junin/ruta-de-cataratas-en-satipo-5-destinos-que-no-te-puedes-perder"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "packing",
+      "questions": {
+        "es": [
+          "¿Qué debo llevar a las cataratas?",
+          "¿Qué ropa y zapatos llevo?"
+        ],
+        "en": [
+          "What should I pack for the waterfalls?",
+          "What clothes and shoes should I bring?"
+        ]
+      },
+      "answers": {
+        "es": "Lleva ropa ligera de secado rápido, calzado de caminata, sombrero, protección solar y repelente. Consulta con el operador qué equipo adicional exige la caminata elegida.",
+        "en": "Bring lightweight quick-drying clothes, hiking footwear, a hat, sun protection and insect repellent. Ask the operator what additional equipment your chosen walk requires."
+      },
+      "source": {
+        "title": "PROMPERÚ · Ruta de cataratas en Satipo",
+        "pages": [],
+        "url": "https://target2.promperu.gob.pe/blog-viajero/junin/ruta-de-cataratas-en-satipo-5-destinos-que-no-te-puedes-perder"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "formal-provider",
+      "questions": {
+        "es": [
+          "¿Cómo sé si una agencia es formal?",
+          "¿Dónde verifico al guía turístico?"
+        ],
+        "en": [
+          "How can I check if a tour agency is registered?",
+          "Where can I check a tour guide?"
+        ]
+      },
+      "answers": {
+        "es": "Consulta el Directorio Nacional de Prestadores de Servicios Turísticos Calificados del MINCETUR: https://consultasenlinea.mincetur.gob.pe/directoriodeserviciosturisticos . Confirma la vigencia y el servicio autorizado; aparecer en el boletín no demuestra autorización vigente.",
+        "en": "Check MINCETUR’s National Directory of Qualified Tourism Service Providers: https://consultasenlinea.mincetur.gob.pe/directoriodeserviciosturisticos . Confirm current registration and the authorized activity; appearing in the bulletin does not establish current authorization."
+      },
+      "source": {
+        "title": "MINCETUR · Recomendaciones para viajar seguro",
+        "pages": [],
+        "url": "https://www.gob.pe/institucion/mincetur/noticias/1315929-mincetur-brinda-recomendaciones-y-herramientas-para-viajar-seguro-en-estas-vacaciones"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "booking",
+      "questions": {
+        "es": [
+          "¿Qué debo preguntar antes de reservar un tour?",
+          "¿Qué debe incluir la reserva?"
+        ],
+        "en": [
+          "What should I ask before booking a tour?",
+          "What should a booking include?"
+        ]
+      },
+      "answers": {
+        "es": "Pide por escrito recorrido, fechas, transporte, alimentación, entradas, guía, equipo, exclusiones y condiciones de cambio o cancelación. Confirma el precio total y solicita comprobante de pago.",
+        "en": "Ask for the itinerary, dates, transport, meals, admission fees, guide, equipment, exclusions and change or cancellation terms in writing. Confirm the total price and request proof of payment."
+      },
+      "source": {
+        "title": "MINCETUR · Recomendaciones para viajar seguro",
+        "pages": [],
+        "url": "https://www.gob.pe/institucion/mincetur/noticias/1315929-mincetur-brinda-recomendaciones-y-herramientas-para-viajar-seguro-en-estas-vacaciones"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "budget-plan",
+      "questions": {
+        "es": [
+          "¿Cómo calculo mi presupuesto de viaje?",
+          "¿Qué gastos debo considerar?"
+        ],
+        "en": [
+          "How do I plan my travel budget?",
+          "What expenses should I include?"
+        ]
+      },
+      "answers": {
+        "es": "Suma transporte de ida y vuelta, traslados locales, alojamiento, comida, entradas, guía y un margen para imprevistos. El aplicativo no dispone de cotizaciones actuales: pide un desglose al proveedor.",
+        "en": "Include return transport, local transfers, accommodation, meals, admission fees, a guide and a contingency allowance. The app has no current quotations; ask the provider for an itemized price."
+      },
+      "source": {
+        "title": "MINCETUR · Recomendaciones para viajar seguro",
+        "pages": [],
+        "url": "https://www.gob.pe/institucion/mincetur/noticias/1315929-mincetur-brinda-recomendaciones-y-herramientas-para-viajar-seguro-en-estas-vacaciones"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "children",
+      "questions": {
+        "es": [
+          "¿Puedo ir con niños a las cataratas?",
+          "¿Qué ruta sirve para una familia con niños?"
+        ],
+        "en": [
+          "Can children visit the waterfalls?",
+          "Which route is suitable for a family with children?"
+        ]
+      },
+      "answers": {
+        "es": "La aptitud depende de la edad y de la ruta. No tenemos una evaluación de cada sendero: consulta dificultad, duración, desniveles, protección y acompañamiento antes de reservar. No afirmo que todas las cataratas sean aptas.",
+        "en": "Suitability depends on age and route. We do not have an assessment of each trail; ask about difficulty, duration, elevation changes, protective measures and supervision before booking."
+      },
+      "source": {
+        "title": "MINCETUR · Recomendaciones para viajar seguro",
+        "pages": [],
+        "url": "https://www.gob.pe/institucion/mincetur/noticias/1315929-mincetur-brinda-recomendaciones-y-herramientas-para-viajar-seguro-en-estas-vacaciones"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "accessibility",
+      "questions": {
+        "es": [
+          "¿Hay rutas accesibles para silla de ruedas?",
+          "¿Pueden ir personas con movilidad reducida?"
+        ],
+        "en": [
+          "Are there wheelchair-accessible routes?",
+          "Can people with limited mobility visit?"
+        ]
+      },
+      "answers": {
+        "es": "No contamos con una auditoría de accesibilidad por atractivo. Pide al operador información concreta sobre superficie, escalones, pendientes, baños y transporte adaptado; no supongas accesibilidad por una foto.",
+        "en": "We do not have a site-by-site accessibility audit. Ask the operator about surfaces, steps, slopes, toilets and adapted transport; a photograph does not establish accessibility."
+      },
+      "source": {
+        "title": "MINCETUR · Recomendaciones para viajar seguro",
+        "pages": [],
+        "url": "https://www.gob.pe/institucion/mincetur/noticias/1315929-mincetur-brinda-recomendaciones-y-herramientas-para-viajar-seguro-en-estas-vacaciones"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "difficulty",
+      "questions": {
+        "es": [
+          "¿Las caminatas son difíciles?",
+          "¿Cuánto se camina para llegar a una catarata?"
+        ],
+        "en": [
+          "How difficult are the walks?",
+          "How far do I need to walk to a waterfall?"
+        ]
+      },
+      "answers": {
+        "es": "Cada sendero es distinto. Confirma distancia, tiempo, desnivel y estado actual con el operador; el boletín no permite garantizar esfuerzo ni duración para todas las personas. Dime el atractivo que quieres visitar.",
+        "en": "Each trail is different. Confirm distance, walking time, elevation change and current conditions with the operator. The bulletin cannot guarantee effort or duration for every visitor. Which attraction interests you?"
+      },
+      "source": {
+        "title": "MINCETUR · Recomendaciones para viajar seguro",
+        "pages": [],
+        "url": "https://www.gob.pe/institucion/mincetur/noticias/1315929-mincetur-brinda-recomendaciones-y-herramientas-para-viajar-seguro-en-estas-vacaciones"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "swimming",
+      "questions": {
+        "es": [
+          "¿Se puede nadar en las cataratas?",
+          "¿Puedo bañarme en el río?"
+        ],
+        "en": [
+          "Can I swim at the waterfalls?",
+          "Can I bathe in the river?"
+        ]
+      },
+      "answers": {
+        "es": "No puedo confirmar que un punto sea apto para nadar. Consulta las indicaciones y restricciones actuales del lugar y del guía; una foto de personas en el agua no garantiza condiciones seguras.",
+        "en": "I cannot confirm that a particular site is suitable for swimming. Check current site restrictions and the guide’s instructions; a picture of people in the water does not establish safe conditions."
+      },
+      "source": {
+        "title": "MINCETUR · Recomendaciones para viajar seguro",
+        "pages": [],
+        "url": "https://www.gob.pe/institucion/mincetur/noticias/1315929-mincetur-brinda-recomendaciones-y-herramientas-para-viajar-seguro-en-estas-vacaciones"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "rain",
+      "questions": {
+        "es": [
+          "¿Qué hago si llueve durante el tour?",
+          "¿Se puede visitar una catarata con lluvia?"
+        ],
+        "en": [
+          "What if it rains during the tour?",
+          "Can I visit a waterfall in rainy weather?"
+        ]
+      },
+      "answers": {
+        "es": "Confirma con el operador si la salida sigue autorizada y en qué condiciones puede reprogramarse. No dispongo de alertas meteorológicas en tiempo real ni puedo garantizar el acceso durante lluvias.",
+        "en": "Ask the operator whether the outing is still authorized and under what terms it can be rescheduled. I have no live weather alerts and cannot guarantee access during rain."
+      },
+      "source": {
+        "title": "MINCETUR · Recomendaciones para viajar seguro",
+        "pages": [],
+        "url": "https://www.gob.pe/institucion/mincetur/noticias/1315929-mincetur-brinda-recomendaciones-y-herramientas-para-viajar-seguro-en-estas-vacaciones"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "lodging",
+      "questions": {
+        "es": [
+          "¿Dónde puedo hospedarme en Satipo?",
+          "¿Cómo elijo un alojamiento?"
+        ],
+        "en": [
+          "Where can I stay in Satipo?",
+          "How should I choose accommodation?"
+        ]
+      },
+      "answers": {
+        "es": "No manejo disponibilidad de habitaciones. Verifica ubicación respecto de tus rutas, servicios, precio total y política de cancelación; consulta la clasificación o categoría cuando corresponda en el directorio del MINCETUR.",
+        "en": "I do not have room availability. Check the location relative to your routes, services, total price and cancellation terms; consult MINCETUR’s directory for classification or category where applicable."
+      },
+      "source": {
+        "title": "MINCETUR · Recomendaciones para viajar seguro",
+        "pages": [],
+        "url": "https://www.gob.pe/institucion/mincetur/noticias/1315929-mincetur-brinda-recomendaciones-y-herramientas-para-viajar-seguro-en-estas-vacaciones"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "cancellation",
+      "questions": {
+        "es": [
+          "¿Puedo cancelar mi reserva?",
+          "¿Me devuelven el dinero si se cancela el tour?"
+        ],
+        "en": [
+          "Can I cancel my booking?",
+          "Will I get a refund if the tour is cancelled?"
+        ]
+      },
+      "answers": {
+        "es": "La respuesta depende de las condiciones contratadas y del caso. Conserva la reserva, los comprobantes y la comunicación con el proveedor. Revisa las condiciones de cambios y devoluciones antes de pagar; la guía no resuelve reclamaciones.",
+        "en": "The answer depends on the agreed terms and the circumstances. Keep your booking, receipts and communications with the provider. Review change and refund terms before paying; this guide does not resolve complaints."
+      },
+      "source": {
+        "title": "MINCETUR · Recomendaciones para viajar seguro",
+        "pages": [],
+        "url": "https://www.gob.pe/institucion/mincetur/noticias/1315929-mincetur-brinda-recomendaciones-y-herramientas-para-viajar-seguro-en-estas-vacaciones"
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "official_visitor_guidance",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "community",
+      "questions": {
+        "es": [
+          "¿Necesito permiso para visitar una comunidad?",
+          "¿Puedo entrar a cualquier comunidad de Satipo?"
+        ],
+        "en": [
+          "Do I need permission to visit a community?",
+          "Can I enter any community in Satipo?"
+        ]
+      },
+      "answers": {
+        "es": "El aplicativo no publica autorizaciones de ingreso a comunidades. Coordina previamente con sus representantes o un operador autorizado y pregunta por reglas, horarios y acompañamiento. No interpretes un punto del mapa como permiso de acceso.",
+        "en": "The app does not provide community entry authorizations. Arrange visits in advance with community representatives or an authorized operator and ask about rules, times and accompaniment. A map point is not permission to enter."
+      },
+      "source": {
+        "title": "Comportamiento del aplicativo y criterio editorial de planificación",
+        "pages": []
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "application_or_editorial",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "portrait-permission",
+      "questions": {
+        "es": [
+          "¿Puedo fotografiar a las personas de una comunidad?",
+          "¿Debo pedir permiso para tomar fotos?"
+        ],
+        "en": [
+          "May I photograph people in a community?",
+          "Should I ask permission before taking photos?"
+        ]
+      },
+      "answers": {
+        "es": "Como criterio de visita respetuosa, pide consentimiento antes de fotografiar personas y consulta las reglas de la comunidad. El permiso del navegador solo habilita tu cámara o ubicación; no equivale al consentimiento de otras personas.",
+        "en": "As a respectful visiting practice, ask for consent before photographing people and check community rules. Browser permission only enables your camera or location; it is not other people’s consent."
+      },
+      "source": {
+        "title": "Comportamiento del aplicativo y criterio editorial de planificación",
+        "pages": []
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "application_or_editorial",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "connectivity",
+      "questions": {
+        "es": [
+          "¿Hay señal de internet en las rutas?",
+          "¿Funciona el chat sin internet?"
+        ],
+        "en": [
+          "Is there internet coverage along the routes?",
+          "Does the chat work offline?"
+        ]
+      },
+      "answers": {
+        "es": "No tenemos un mapa verificado de cobertura. Guarda la guía antes de salir: sus textos y páginas pueden consultarse en ese navegador. El chat necesita conexión con el servidor y las respuestas generadas necesitan Gemini.",
+        "en": "We do not have a verified coverage map. Save the guide before departure so its text and pages can be consulted in that browser. Chat needs a server connection, and generated replies need Gemini."
+      },
+      "source": {
+        "title": "Comportamiento del aplicativo y criterio editorial de planificación",
+        "pages": []
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "application_or_editorial",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "offline-navigation",
+      "questions": {
+        "es": [
+          "¿Descargar el itinerario me guía por GPS sin internet?",
+          "¿La ruta descargada incluye el mapa?"
+        ],
+        "en": [
+          "Does the downloaded itinerary provide offline GPS navigation?",
+          "Does the route download include the map?"
+        ]
+      },
+      "answers": {
+        "es": "La descarga del aplicativo es un archivo de texto con paradas y enlaces, no un mapa ni un trazado GPS. Para navegación sin señal, prepara la descarga de la zona en Google Maps y verifica allí la disponibilidad del recorrido antes de viajar.",
+        "en": "The app downloads a text file with stops and links, not a map or GPS track. For navigation without a signal, prepare an area download in Google Maps and check route availability there before travelling."
+      },
+      "source": {
+        "title": "Comportamiento del aplicativo y criterio editorial de planificación",
+        "pages": []
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "application_or_editorial",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "photo-location",
+      "questions": {
+        "es": [
+          "¿Puedo subir una foto antigua y ubicarla automáticamente?",
+          "¿El mapa lee la ubicación original de mis fotos?"
+        ],
+        "en": [
+          "Can I upload an old photo and locate it automatically?",
+          "Does the map read the original location of my photos?"
+        ]
+      },
+      "answers": {
+        "es": "Esta versión usa la ubicación actual del dispositivo al agregar una foto; no lee la ubicación histórica EXIF. Si eliges una foto antigua, el punto representa dónde estás ahora. Revisa la explicación antes de guardarla.",
+        "en": "This version uses the device’s current location when adding a photo; it does not read historical EXIF coordinates. If you choose an old photo, the point represents where you are now."
+      },
+      "source": {
+        "title": "Comportamiento del aplicativo y criterio editorial de planificación",
+        "pages": []
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "application_or_editorial",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "photo-backup",
+      "questions": {
+        "es": [
+          "¿Pierdo mis fotos si cambio de computadora?",
+          "¿Las fotos se guardan en mi cuenta de Google?"
+        ],
+        "en": [
+          "Will my photos transfer to another computer?",
+          "Are my photos saved to my Google account?"
+        ]
+      },
+      "answers": {
+        "es": "Los recuerdos se guardan en IndexedDB del navegador, sin cuenta ni sincronización con Google. Exporta tus recuerdos para conservar una copia; esta versión no incluye importación. Borrar los datos del sitio puede eliminarlos.",
+        "en": "Memories are stored in the browser’s IndexedDB, with no account or Google synchronization. Export your memories to keep a copy; this version has no import feature. Clearing site data may delete them."
+      },
+      "source": {
+        "title": "Comportamiento del aplicativo y criterio editorial de planificación",
+        "pages": []
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "application_or_editorial",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    },
+    {
+      "id": "trip-length",
+      "questions": {
+        "es": [
+          "¿Cuántos días necesito para conocer Satipo?",
+          "¿Puedo visitar todos los distritos en un día?"
+        ],
+        "en": [
+          "How many days do I need in Satipo?",
+          "Can I visit every district in one day?"
+        ]
+      },
+      "answers": {
+        "es": "Depende de las paradas, traslados y condiciones. La guía contiene ocho rutas distritales, pero no certifica tiempos de recorrido. Elige tus prioridades y confirma un itinerario realista con un operador; no prometo recorrer toda la provincia en un día.",
+        "en": "It depends on the stops, transfers and conditions. The guide includes eight district routes but does not certify journey times. Choose your priorities and confirm a realistic itinerary with an operator."
+      },
+      "source": {
+        "title": "Comportamiento del aplicativo y criterio editorial de planificación",
+        "pages": []
+      },
+      "provenance": {
+        "questionOrigin": "authored_examples_not_survey_responses",
+        "reviewedAt": "2026-11-18",
+        "scope": "application_or_editorial",
+        "volatileFacts": "confirm_current_conditions"
+      }
+    }
+  ],
+  "phrases": [
+    {
+      "id": "ash-how",
+      "language": "ashaninka",
+      "question": "¿Jimpe pikantaka?",
+      "meaningEs": "¿Cómo estás?",
+      "nativeAnswer": "Nosaekati kametsa",
+      "answerEs": "Estoy bien.",
+      "source": {
+        "title": "MINSA · Palabras clave para la atención en salud: Asháninka",
+        "url": "https://cdn.www.gob.pe/uploads/document/file/315142/Palabras_clave_para_la_atenci%C3%B3n_en_salud__Ashaninka20190521-6322-1g0qnnb.pdf"
+      },
+      "page": 33,
+      "variant": "Expresiones publicadas por MINSA; confirmar adecuación local.",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "ash-morning",
+      "language": "ashaninka",
+      "question": "Kitaeteri",
+      "meaningEs": "Buenos días",
+      "nativeAnswer": "Kitaeteri",
+      "answerEs": "Buenos días.",
+      "source": {
+        "title": "MINSA · Palabras clave para la atención en salud: Asháninka",
+        "url": "https://cdn.www.gob.pe/uploads/document/file/315142/Palabras_clave_para_la_atenci%C3%B3n_en_salud__Ashaninka20190521-6322-1g0qnnb.pdf"
+      },
+      "page": 33,
+      "variant": "",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "ash-thanks",
+      "language": "ashaninka",
+      "question": "Pasonke",
+      "meaningEs": "Gracias",
+      "nativeAnswer": null,
+      "answerEs": "Gracias por tu mensaje. Puedo ayudarte a explorar Satipo o practicar una expresión documentada.",
+      "source": {
+        "title": "MINSA · Palabras clave para la atención en salud: Asháninka",
+        "url": "https://cdn.www.gob.pe/uploads/document/file/315142/Palabras_clave_para_la_atenci%C3%B3n_en_salud__Ashaninka20190521-6322-1g0qnnb.pdf"
+      },
+      "page": 33,
+      "variant": "",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "ash-unknown",
+      "language": "ashaninka",
+      "question": "Te niyoti",
+      "meaningEs": "No sé",
+      "nativeAnswer": null,
+      "answerEs": "Entiendo la expresión «No sé». Podemos empezar con un saludo o una pregunta del boletín.",
+      "source": {
+        "title": "MINSA · Palabras clave para la atención en salud: Asháninka",
+        "url": "https://cdn.www.gob.pe/uploads/document/file/315142/Palabras_clave_para_la_atenci%C3%B3n_en_salud__Ashaninka20190521-6322-1g0qnnb.pdf"
+      },
+      "page": 33,
+      "variant": "",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "ash-name",
+      "language": "ashaninka",
+      "question": "¿Jaoka pijitari?",
+      "meaningEs": "¿Cómo te llamas?",
+      "nativeAnswer": null,
+      "answerEs": "Me preguntas cómo me llamo. Soy la guía virtual de Satipo. Todavía no dispongo de una presentación completa revisada en esta variedad.",
+      "source": {
+        "title": "MINEDU · Manual de escritura Ashaninka (material del tutor)",
+        "url": "https://repositorio.minedu.gob.pe/handle/20.500.12799/10942"
+      },
+      "page": 40,
+      "variant": "",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "ash-name-variant",
+      "language": "ashaninka",
+      "question": "¿Tsika pipaitaka?",
+      "meaningEs": "¿Cómo te llamas?",
+      "nativeAnswer": null,
+      "answerEs": "Me preguntas cómo me llamo. Soy la guía virtual de Satipo. El manual documenta esta variante de la pregunta.",
+      "source": {
+        "title": "MINEDU · Manual de escritura Ashaninka (material del tutor)",
+        "url": "https://repositorio.minedu.gob.pe/handle/20.500.12799/10942"
+      },
+      "page": 40,
+      "variant": "",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "ash-going",
+      "language": "ashaninka",
+      "question": "¿Jaoka pijateri?",
+      "meaningEs": "¿Adónde vas?",
+      "nativeAnswer": null,
+      "answerEs": "Me preguntas adónde voy. Soy una guía virtual y puedo ayudarte a elegir una ruta de Satipo.",
+      "source": {
+        "title": "MINEDU · Manual de escritura Ashaninka (material del tutor)",
+        "url": "https://repositorio.minedu.gob.pe/handle/20.500.12799/10942"
+      },
+      "page": 44,
+      "variant": "Variante del río Tambo citada en el manual.",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "ash-arrival",
+      "language": "ashaninka",
+      "question": "¿Jaoka ikarati pipokantari?",
+      "meaningEs": "¿Cuándo llegaste?",
+      "nativeAnswer": null,
+      "answerEs": "Me preguntas cuándo llegué. Soy un asistente virtual; puedo ayudarte a preparar tu visita.",
+      "source": {
+        "title": "MINEDU · Manual de escritura Ashaninka (material del tutor)",
+        "url": "https://repositorio.minedu.gob.pe/handle/20.500.12799/10942"
+      },
+      "page": 44,
+      "variant": "Variante del río Tambo citada en el manual.",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "qu-hello",
+      "language": "quechua",
+      "question": "Imaynalla",
+      "meaningEs": "Saludo",
+      "nativeAnswer": "Imaynalla",
+      "answerEs": "Hola.",
+      "source": {
+        "title": "Ohio State University · Quechua, Chapter 1",
+        "url": "https://ohiostate.pressbooks.pub/quechua/chapter/chapter-1/"
+      },
+      "page": null,
+      "variant": "Quechua sureño: material introductorio; revisar adecuación a la comunidad.",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "qu-how",
+      "language": "quechua",
+      "question": "¿Imaynalla kachkanki?",
+      "meaningEs": "¿Cómo estás?",
+      "nativeAnswer": "Ñuqaqa kusisqa kachkani.",
+      "answerEs": "Estoy feliz. Esta es una respuesta de práctica del material, no una emoción de una persona.",
+      "source": {
+        "title": "Ohio State University · Quechua, Chapter 1",
+        "url": "https://ohiostate.pressbooks.pub/quechua/chapter/chapter-1/"
+      },
+      "page": null,
+      "variant": "",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "qu-name",
+      "language": "quechua",
+      "question": "¿Imataq sutiyki?",
+      "meaningEs": "¿Cómo te llamas?",
+      "nativeAnswer": null,
+      "answerEs": "Me preguntas mi nombre. Soy la guía virtual de Satipo; no dispongo todavía de una presentación completa revisada en quechua para esta aplicación.",
+      "source": {
+        "title": "Ohio State University · Quechua, Chapter 1",
+        "url": "https://ohiostate.pressbooks.pub/quechua/chapter/chapter-1/"
+      },
+      "page": null,
+      "variant": "",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "qu-origin",
+      "language": "quechua",
+      "question": "¿Maymanta kanki?",
+      "meaningEs": "¿De dónde eres?",
+      "nativeAnswer": null,
+      "answerEs": "Me preguntas de dónde soy. Soy una guía virtual dedicada a Satipo; no soy una persona con un lugar de origen.",
+      "source": {
+        "title": "Ohio State University · Quechua, Chapter 1",
+        "url": "https://ohiostate.pressbooks.pub/quechua/chapter/chapter-1/"
+      },
+      "page": null,
+      "variant": "",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "qu-goodbye",
+      "language": "quechua",
+      "question": "Tinkunakama",
+      "meaningEs": "Hasta luego",
+      "nativeAnswer": "Tinkunakama",
+      "answerEs": "Hasta luego.",
+      "source": {
+        "title": "Ohio State University · Quechua, Chapter 1",
+        "url": "https://ohiostate.pressbooks.pub/quechua/chapter/chapter-1/"
+      },
+      "page": null,
+      "variant": "",
+      "review": "documented_expression_local_review_pending"
+    },
+    {
+      "id": "qu-tomorrow",
+      "language": "quechua",
+      "question": "Q’ayakama",
+      "meaningEs": "Hasta mañana",
+      "nativeAnswer": "Q’ayakama",
+      "answerEs": "Hasta mañana.",
+      "source": {
+        "title": "Ohio State University · Quechua, Chapter 1",
+        "url": "https://ohiostate.pressbooks.pub/quechua/chapter/chapter-1/"
+      },
+      "page": null,
+      "variant": "",
+      "review": "documented_expression_local_review_pending"
+    }
+  ],
+  "research": {
+    "updated": "2026-11-18",
+    "claim": "Preguntas priorizadas editorialmente; no existe un ranking local medido de consultas en este trabajo.",
+    "surveySources": [
+      {
+        "title": "PROMPERÚ · Perfil del Vacacionista Nacional 2023",
+        "url": "https://www.promperu.gob.pe/turismoin/archivos/reportespdf/2023_perfil%20del%20vacacionista%20nacional.pdf",
+        "scope": "Nacional, no específico de Satipo; 1720 encuestas y submuestra de 832 vacacionistas. El 69% de vacacionistas buscó información."
+      },
+      {
+        "title": "PROMPERÚ · El Viaje del Peruano 2025 (comunicado)",
+        "url": "https://www.gob.pe/institucion/promperu/noticias/1293668-promperu-da-a-conocer-estudio-el-viaje-del-peruano-2025",
+        "scope": "Resumen público; no se obtuvo la base de microdatos ni el informe completo."
+      }
+    ],
+    "nativePolicy": "Las 14 expresiones documentadas mantienen revisión local pendiente. No se inventaron traducciones turísticas."
+  }
+}
