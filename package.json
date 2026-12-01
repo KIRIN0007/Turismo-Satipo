@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
-    "build": "node --check server.mjs && node --check server/assistant.mjs && node --check server/accounts.mjs && node --check public/membership.js && node --check public/pets.js && node --check public/journey-map.js && node --check public/voice-recorder.js",
+    "build": "node --check server.mjs && node --check server/assistant.mjs && node --check server/accounts.mjs && node --check public/membership.js && node --check public/pets.js && node --check public/payment-panel.js && node --check public/journey-map.js && node --check public/voice-recorder.js",
     "test": "node --test tests/*.test.mjs"
   }
 }

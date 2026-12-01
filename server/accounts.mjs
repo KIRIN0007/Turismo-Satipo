@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 
-const PETS=['squirrel','gallito','toucan','coati'];
+const PETS=['squirrel','gallito','toucan','coati','capybara'];
 const THEMES=['selva','lavanda','rosa','oceano','atardecer'];
 const COOKIE='ts_session';
 const MAX_IMAGE=2*1024*1024;
@@ -155,7 +155,7 @@ export async function accountAPI(request,env={}){
  try{
   if(!['GET','POST','PATCH','DELETE'].includes(method))throw new APIError(405,'Método no permitido.');
   if(method!=='GET')ensureOrigin(request);
-  if(path==='/api/payments/options'&&method==='GET')return json({configured:false,price:null,currency:null,methods:[{id:'card',name:'Tarjeta',available:false},{id:'paypal',name:'PayPal',available:false},{id:'plin',name:'Plin',available:false}],message:'Estamos preparando los pagos. El precio y las cuentas del comercio todavía no están configurados. Elegir un método no activa Premium.'});
+  if(path==='/api/payments/options'&&method==='GET')return json({configured:false,price:10,currency:'PEN',status:'pending',usdEstimate:{amount:2.89,rate:3.465,asOf:'2026-11-27',source:'https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/PD04640PD/html'},methods:[{id:'card',name:'Tarjeta',mode:'demo',available:true},{id:'yape',name:'Yape',mode:'manual',number:'995451667',available:true},{id:'plin',name:'Plin',mode:'pending',available:false}],message:'Pago por realizar. Yape requiere verificación manual; la tarjeta es una demostración y Plin está pendiente de configurar. Elegir un método no activa Premium.'});
   if(path==='/api/account/signout'&&method==='POST'){
    const stored=readSession(request);
    if(configured(env)&&stored?.a)await call(env,'/auth/v1/logout?scope=local',{method:'POST',token:stored.a}).catch(()=>{});

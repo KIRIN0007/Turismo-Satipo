@@ -30,6 +30,7 @@ function harness(options={}){
    assert.equal(headers.get('apikey'),options.secretKey||'test-private');assert.equal(body.p_user_id,uid);
    const changes=body.p_changes;
    if(!profile.is_premium&&((profile.pet_id&&changes.petId&&changes.petId!==profile.pet_id)||(changes.theme&&changes.theme!==profile.theme)||(changes.petName&&changes.petName!==profile.pet_name)||(changes.voice&&changes.voice!==profile.voice)))return Response.json({code:'42501'},{status:400});
+   if(!profile.pet_id&&changes.petId&&!('petName'in changes))profile.pet_name={squirrel:'Kiri',gallito:'Piki',toucan:'Tuki',coati:'Mishki',capybara:'Rumi'}[changes.petId];
    if(changes.petId)profile.pet_id=changes.petId;if(changes.petName)profile.pet_name=changes.petName;if(changes.theme)profile.theme=changes.theme;if('voice'in changes)profile.voice=changes.voice;
    return Response.json(profile);
   }
@@ -55,9 +56,15 @@ test('unconfigured accounts explicitly report disabled signup',async()=>{
  const data=await(await accountAPI(request(),{})).json();assert.deepEqual(data,{configured:false,user:null,profile:null});
  assert.equal((await accountAPI(request('/api/account/signup','POST',{email:'a@b.co',password:'password1'}),{})).status,503);
 });
-test('payment choices remain unavailable and never grant premium',async()=>{
- const data=await(await accountAPI(request('/api/payments/options'),{})).json();assert.equal(data.configured,false);assert.equal(data.price,null);assert.deepEqual(data.methods.map(x=>x.id),['card','paypal','plin']);assert.ok(data.methods.every(x=>x.available===false));
- const h=harness();assert.equal((await accountAPI(request('/api/account/profile','PATCH',{is_premium:true}),env)).status,400);assert.equal(h.profile.is_premium,false);assert.ok(!h.calls.some(c=>c.path.includes('/rpc/')));
+test('payment options show ten soles, a card demo and manual Yape while Plin remains pending',async()=>{
+ const h=harness();const response=await accountAPI(request('/api/payments/options'),{}),data=await response.json();assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');assert.equal(data.configured,false);assert.equal(data.price,10);assert.equal(data.currency,'PEN');assert.equal(data.status,'pending');
+ assert.deepEqual(data.usdEstimate,{amount:2.89,rate:3.465,asOf:'2026-11-27',source:'https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/PD04640PD/html'});assert.equal(data.usdEstimate.amount,Math.round(data.price/data.usdEstimate.rate*100)/100);
+ assert.deepEqual(data.methods,[{id:'card',name:'Tarjeta',mode:'demo',available:true},{id:'yape',name:'Yape',mode:'manual',number:'995451667',available:true},{id:'plin',name:'Plin',mode:'pending',available:false}]);assert.match(data.message,/verificación manual/);assert.match(data.message,/no activa Premium/);assert.equal(data.billingPeriod,undefined);assert.equal(h.calls.length,0);
+});
+test('selecting a payment or claiming it was paid cannot grant Premium or process a charge',async()=>{
+ const h=harness();assert.equal((await accountAPI(request('/api/payments/options?method=yape&status=paid'),env)).status,200);assert.equal(h.profile.is_premium,false);assert.equal(h.calls.length,0);
+ for(const body of [{is_premium:true},{paymentMethod:'yape',paymentStatus:'paid'}])assert.equal((await accountAPI(request('/api/account/profile','PATCH',body),env)).status,400);
+ assert.equal((await accountAPI(request('/api/payments/options','POST',{method:'card',status:'paid'}),env)).status,404);assert.equal(h.profile.is_premium,false);assert.ok(!h.calls.some(c=>c.path.includes('/rpc/')||c.method!=='GET'));
 });
 test('cross-origin and missing-origin mutations are rejected before provider access',async()=>{
  let called=false;globalThis.fetch=async()=>{called=true;throw Error()};
@@ -123,6 +130,14 @@ test('signout clears local session even if Auth is unavailable',async()=>{
 });
 test('first pet selection is persisted by the atomic service-only RPC',async()=>{
  const h=harness();const response=await accountAPI(request('/api/account/profile','PATCH',{petId:'squirrel'}),env);assert.equal(response.status,200);assert.equal((await response.json()).profile.pet_id,'squirrel');assert.equal(h.profile.is_premium,false);
+});
+test('capybara first choice receives its catalog name and stays permanent for a basic account',async()=>{
+ const h=harness();const response=await accountAPI(request('/api/account/profile','PATCH',{petId:'capybara'}),env);assert.equal(response.status,200);const profile=(await response.json()).profile;assert.equal(profile.pet_id,'capybara');assert.equal(profile.pet_name,'Rumi');assert.equal(profile.is_premium,false);
+ assert.deepEqual(h.calls.find(c=>c.path.includes('/rpc/')).body,{p_user_id:uid,p_changes:{petId:'capybara'}});assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petId:'coati'}),env)).status,403);assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petName:'Nuevo nombre'}),env)).status,403);assert.equal(h.profile.pet_name,'Rumi');
+});
+test('capybara changes and custom names require the database Premium flag',async()=>{
+ const basic=harness({profile:{pet_id:'coati'}});assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petId:'capybara'}),env)).status,403);assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petId:'capybara',is_premium:true}),env)).status,400);assert.equal(basic.profile.pet_id,'coati');
+ const premium=harness({profile:{pet_id:'coati',is_premium:true}});const response=await accountAPI(request('/api/account/profile','PATCH',{petId:'capybara',petName:'Mi Rumi'}),env);assert.equal(response.status,200);assert.equal((await response.json()).profile.pet_name,'Mi Rumi');assert.equal(premium.profile.pet_id,'capybara');
 });
 test('base user cannot switch pet or customize palette',async()=>{
  harness({profile:{pet_id:'squirrel'}});assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petId:'toucan'}),env)).status,403);assert.equal((await accountAPI(request('/api/account/profile','PATCH',{theme:'rosa'}),env)).status,403);

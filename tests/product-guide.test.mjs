@@ -37,7 +37,7 @@ const questions = {
     voice: '¿Cómo elijo la voz del asistente?',
     camera: '¿Cómo uso la cámara para guardar fotos privadas en la app?',
     recorder: '¿Cómo grabo y transcribo una pregunta en el chat?',
-    payment: '¿Cuánto cuesta Premium y cómo pago con tarjeta, PayPal o Plin?',
+    payment: '¿Cuánto cuesta Premium y cómo pago con tarjeta, Yape o Plin?',
     geography: '¿Cuántos distritos tiene la provincia de Satipo?'
   },
   en: {
@@ -48,7 +48,7 @@ const questions = {
     voice: 'How do I choose the assistant voice?',
     camera: 'How do I use the camera to save private photos in the app?',
     recorder: 'How do I record and transcribe a question in the chat?',
-    payment: 'How much does Premium cost and how can I pay by card, PayPal or Plin?',
+    payment: 'How much does Premium cost and how can I pay by card, Yape or Plin?',
     geography: 'How many districts does the province of Satipo have?'
   }
 };
@@ -79,6 +79,9 @@ for (const language of ['es', 'en']) {
     assert.match(answer, /gallito|cock.of.the.rock/);
     assert.match(answer, /tucan|toucan/);
     assert.match(answer, /coati/);
+    assert.match(answer, /5 mascotas|5 illustrated pets/);
+    assert.match(answer, /capibara|capybara/);
+    assert.match(answer, /rumi/);
     assert.match(answer, /nombre|name|rename/);
   });
 
@@ -123,12 +126,25 @@ for (const language of ['es', 'en']) {
 
   test('product guide: payment choices do not charge or activate Premium / ' + language, async () => {
     const { normalized: answer } = await localAnswer(questions[language].payment, language);
-    for (const method of [/tarjeta|card/, /paypal/, /plin/]) assert.match(answer, method);
+    for (const method of [/tarjeta|card/, /yape/, /plin/]) assert.match(answer, method);
     assert.match(answer, /precio|price/);
     assert.match(answer, /configur|pendient|pending/);
-    assert.match(answer, /no (se (realiza|hace|efectua|cobra)|realiza|cobra|hay cargo)|no charge|not charge|does not (charge|make a charge)/);
+    assert.match(answer, /no (se (realiza|hace|efectua|cobra)|realiza|cobra|hay cargo)|no charge|not charge|does not (charge|make a (real )?charge)/);
     assert.match(answer, /no activa|no se realiza[^.]*ni activacion|does not activate|doesn't activate|will not activate|does not make[^.]*or activate premium/);
-    assert.doesNotMatch(answer, /tu premium (esta|ha sido) activad|your premium (is|has been) active|\bs\/\.?\s*\d|\$\s*\d/);
+    assert.doesNotMatch(answer, /tu premium (esta|ha sido) activad|your premium (is|has been) active/);
+    assert.match(answer, /s\/\s*10/);
+    assert.match(answer, /pen/);
+    assert.match(answer, /usd 2\.89/);
+    assert.match(answer, /referencial|indicative/);
+    assert.match(answer, /3\.465/);
+    assert.match(answer, /bcrp/);
+    assert.match(answer, /27.*2026/);
+    assert.match(answer, /sin periodicidad definida|no billing period defined/);
+    assert.match(answer, /995451667/);
+    assert.match(answer, /ficticios|fictional/);
+    assert.match(answer, /simulacion: fondos insuficientes/);
+    assert.match(answer, /plin.*(pendiente|pending)/);
+    assert.match(answer, /no puede verificar|cannot verify/);
   });
 
   test('product guide: province has nine districts and the manual has eight routes / ' + language, async () => {
@@ -178,7 +194,7 @@ test('product context sent to the provider distinguishes cloud memories and paym
   assert.equal(response.status, 200);
   assert.equal(data.mode, 'ai');
   const normalized = normalize(prompt);
-  for (const fact of [/vizcatan del ene/, /9|nueve/, /60/, /supabase/, /200/, /paypal/, /plin/, /premium/]) assert.match(normalized, fact);
+  for (const fact of [/vizcatan del ene/, /9|nueve/, /60/, /supabase/, /200/, /yape/, /995451667/, /3\.465/, /2\.89/, /sin periodicidad definida/, /datos ficticios/, /simulacion: fondos insuficientes/, /capibara/, /rumi/, /plin/, /premium/]) assert.match(normalized, fact);
   assert.doesNotMatch(prompt, /Las fotos y ediciones se guardan en el dispositivo\./);
 });
 
@@ -194,4 +210,35 @@ test('tourism questions about registration, colors and photos do not become acco
     assert.equal(data.mode, 'ai', question);
     assert.equal(data.answer, 'Tourism provider response.', question);
   }
+});
+
+for (const [question, language] of [
+  ['¿Puedo escoger capibara?', 'es'],
+  ['¿Quién es Rumi?', 'es'],
+  ['Can I choose a capybara?', 'en'],
+  ['How do I choose Rumi?', 'en']
+]) test('product guide recognizes the fifth pet: ' + question, async () => {
+  const { normalized: answer } = await localAnswer(question, language);
+  assert.match(answer, /5 mascotas|5 illustrated pets/);
+  assert.match(answer, /rumi/);
+  assert.match(answer, /capibara|capybara/);
+  for (const originalPet of [/ardilla|squirrel/, /gallito|cock.of.the.rock/, /tucan|toucan/, /coati/]) assert.match(answer, originalPet);
+});
+
+for (const [question, language] of [
+  ['¿A qué número hago Yape?', 'es'],
+  ['¿Puedo seguir usando PayPal?', 'es'],
+  ['¿Por qué dice fondos insuficientes en la tarjeta demo?', 'es'],
+  ['Where do I pay with Yape?', 'en'],
+  ['Why does the demo card report insufficient funds?', 'en'],
+  ['¿Premium es mensual o un pago único?', 'es']
+]) test('product guide preserves payment limits: ' + question, async () => {
+  const { normalized: answer } = await localAnswer(question, language);
+  assert.match(answer, /s\/\s*10/);
+  assert.match(answer, /995451667/);
+  assert.match(answer, /sin periodicidad definida|no billing period defined/);
+  assert.match(answer, /ficticios|fictional/);
+  assert.match(answer, /simulacion: fondos insuficientes/);
+  assert.match(answer, /no activa premium|does not activate premium/);
+  assert.match(answer, /no puede verificar|cannot verify/);
 });

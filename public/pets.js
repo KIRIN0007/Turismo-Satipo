@@ -1,5 +1,6 @@
 /* Turismo Satipo · illustrated companion animals.
- * Original SVG drawings. The catalog is a character collection, not a wildlife
+ * Original squirrel SVG and generated portraits with supplied animation clips.
+ * The catalog is a character collection, not a wildlife
  * identification guide or a promise that an animal will be seen on a route.
  */
 (() => {
@@ -11,7 +12,8 @@
     { id: 'squirrel', name: 'Ardilla colorada', label: 'Ardilla', defaultName: 'Canela', species: 'Ardilla', color: '#d97929', background: '#fff0cf', description: 'Curiosa, alegre y siempre lista para descubrir un nuevo camino.', sourceUrl: mincetur, sourceTitle: 'MINCETUR · Inventario de recursos turísticos de Satipo', note: 'Personaje inspirado en la fauna local; no representa una identificación taxonómica.' },
     { id: 'gallito', name: 'Gallito de las rocas', label: 'Gallito de las rocas', defaultName: 'Inti', species: 'Rupicola peruvianus', color: '#ef6a32', background: '#fff0e6', description: 'Un compañero de cresta brillante para tus aventuras entre montañas.', sourceUrl: iiap, sourceTitle: 'IIAP · Fauna de la provincia de Satipo, página impresa 12', note: 'Ilustración de personaje inspirada en una especie documentada; sin avistamientos garantizados.' },
     { id: 'toucan', name: 'Tucán', label: 'Tucán', defaultName: 'Pico', species: 'Tucanes del género Ramphastos', color: '#edb83b', background: '#e9f1db', description: 'Observador y amistoso, con un pico que ilumina el viaje.', sourceUrl: iiap, sourceTitle: 'IIAP · Fauna de la provincia de Satipo, página impresa 12', note: 'Diseño inspirado en los tucanes documentados, no en una especie única.' },
-    { id: 'coati', name: 'Coatí', label: 'Coatí', defaultName: 'Coco', species: 'Coatí', color: '#ab754c', background: '#f5e9db', description: 'Explorador de nariz inquieta y una gran cola para acompañarte.', sourceUrl: mincetur, sourceTitle: 'MINCETUR · Inventario de recursos turísticos de Satipo', note: 'Personaje inspirado en fauna mencionada en el inventario; no garantiza su presencia en cada lugar.' }
+    { id: 'coati', name: 'Coatí', label: 'Coatí', defaultName: 'Coco', species: 'Coatí', color: '#ab754c', background: '#f5e9db', description: 'Explorador de nariz inquieta y una gran cola para acompañarte.', sourceUrl: mincetur, sourceTitle: 'MINCETUR · Inventario de recursos turísticos de Satipo', note: 'Personaje inspirado en fauna mencionada en el inventario; no garantiza su presencia en cada lugar.' },
+    { id: 'capybara', name: 'Capibara', label: 'Capibara', defaultName: 'Rumi', species: 'Hydrochoerus hydrochaeris', color: '#b6834d', background: '#f7ead5', description: 'Un compañero tranquilo para disfrutar de cada recuerdo del viaje.', sourceUrl: iiap, sourceTitle: 'IIAP · Fauna de la provincia de Satipo, página PDF 48', note: 'Personaje inspirado en el ronsoco documentado en Río Tambo. Diseño artístico, sin avistamientos garantizados.' }
   ].map(item => Object.freeze(item));
 
   const common = `
@@ -157,20 +159,28 @@
     .turismo-pet .pet-tail {animation:turismo-pet-tail 4.5s ease-in-out infinite}
     .turismo-pet .pet-wing {animation:turismo-pet-wave 6s ease-in-out infinite}
     .turismo-pet .pet-blink {animation:turismo-pet-blink 5.2s linear infinite;transform-box:fill-box;transform-origin:center}
+    .pet-portrait{position:relative;display:block;aspect-ratio:1;width:100%;overflow:hidden;filter:drop-shadow(0 7px 7px #3c32141a)}
+    .pet-portrait img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+    .pet-portrait .pet-still{animation:turismo-portrait-breathe 4s ease-in-out infinite;transform-origin:50% 90%}
+    .pet-portrait .pet-motion{display:none}
+    .pet-portrait.is-playing .pet-still{visibility:hidden}
+    .pet-portrait.is-playing .pet-motion{display:block}
+    @keyframes turismo-portrait-breathe{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(1deg)}}
     .turismo-pet.pet--still * {animation:none!important}
     @keyframes turismo-pet-breathe {0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(1.015)}}
     @keyframes turismo-pet-tail {0%,100%{transform:rotate(0deg)}45%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}}
     @keyframes turismo-pet-wave {0%,65%,100%{transform:rotate(0deg)}72%,85%{transform:rotate(-9deg)}78%,91%{transform:rotate(6deg)}}
     @keyframes turismo-pet-blink {0%,44%,48%,100%{transform:scaleY(1)}45.7%,46.5%{transform:scaleY(.08)}}
-    @media(prefers-reduced-motion:reduce){.turismo-pet *{animation:none!important}}
+    @media(prefers-reduced-motion:reduce){.turismo-pet *{animation:none!important}.pet-portrait.is-playing .pet-still{visibility:visible}.pet-portrait.is-playing .pet-motion{display:none}}
   `;
   let serial = 0;
   const escape = text => String(text).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   function render(id, { className = '', animated = true, label } = {}) {
     const item = catalog.find(pet => pet.id === id) || catalog[0];
-    const art = drawings[item.id];
     const uid = 'ts-pet-' + item.id + '-' + (++serial);
     const classes = String(className).replace(/[^a-zA-Z0-9_ -]/g, '').slice(0, 120);
+    if (item.id !== 'squirrel') return `<span class="turismo-pet pet-portrait ${animated ? '' : 'pet--still'} ${classes}" role="img" aria-label="${escape(label || item.name + ', mascota de Turismo Satipo')}" data-pet-art="${item.id}"><img class="pet-still" src="assets/pets/${item.id}-hd.webp" width="640" height="640" alt="" decoding="async"><img class="pet-motion" src="assets/pets/${item.id}-motion.webp" width="640" height="640" alt="" loading="lazy" decoding="async" aria-hidden="true"></span>`;
+    const art = drawings[item.id];
     const markup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="${uid}-title ${uid}-desc" class="turismo-pet ${animated ? '' : 'pet--still'} ${classes}" data-pet="${item.id}"><title id="${uid}-title">${escape(label || item.name + ', mascota de Turismo Satipo')}</title><desc id="${uid}-desc">Personaje ilustrado inspirado en la fauna de Satipo. Diseño artístico, sin avistamientos garantizados.</desc><defs>${common}${art.defs}</defs><g stroke="#603423" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">${art.body}</g></svg>`;
     return markup.replaceAll('~', uid + '-');
   }

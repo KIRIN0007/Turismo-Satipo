@@ -17,16 +17,20 @@ Publicación: [Turismo Satipo](https://turismo-satipo.onrender.com). Las cuentas
 | Guardar, eliminar y exportar fotos locales con ubicación | En este dispositivo | En este dispositivo |
 | Editar y exportar una copia local de los textos de portada | Incluido | Incluido |
 | Registrar cuenta y recuperar preferencias en otro equipo | Incluido | Incluido |
-| Elegir ardilla, gallito de las rocas, tucán o coatí animado | Primera elección permanente al crear la cuenta | Puede cambiarse |
+| Elegir ardilla, gallito de las rocas, tucán, coatí o capibara animados | Primera elección permanente al crear la cuenta | Puede cambiarse |
 | Cambiar el nombre de la mascota | Nombre inicial del catálogo | Personalizable |
 | Elegir paleta selva, lavanda, rosa, océano o atardecer | Paleta selva | Personalizable |
 | Elegir una voz para las respuestas | Voz automática disponible | Voces instaladas en el navegador |
 | Cámara en vivo dentro de la web y recuerdos privados en la cuenta | No incluido | Foto, GPS y distrito, con acceso entre dispositivos |
 | Grabar una pregunta, revisar su transcripción y enviarla al chatbot | Dictado sencillo | Panel de grabación y revisión, según soporte del navegador |
 
-**Los cobros todavía están pendientes de configuración.** La interfaz presenta tarjeta, PayPal y Plin sin precio, cuenta comercial ni cargo activo. Seleccionar un método no activa Premium. La condición Premium procede de la base de datos validada por el servidor; el navegador no puede concedérsela.
+**Importe mostrado: S/ 10 (PEN), sin periodo de suscripción definido.** Equivalencia orientativa: **US$ 2.89**, calculada con S/ 3.465 por dólar, tipo de cambio venta del 27 de noviembre de 2026, último dato válido consultado de la [serie PD04640PD del BCRP](https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/PD04640PD/html). El pago sigue siendo en soles; esta referencia fechada no fija el tipo de cambio de una operación bancaria.
+
+Tarjeta ofrece una demostración que no recibe datos reales ni realiza cargos. Yape muestra el número **995451667** para pago manual con verificación posterior. Plin está pendiente de configurar y no tiene destinatario confirmado. El estado inicial es «Pago por realizar»; no hay cobros automáticos. Seleccionar un método no activa Premium. La condición Premium procede de la base de datos validada por el servidor; el navegador no puede concedérsela.
 
 La primera mascota básica se guarda con una operación atómica en PostgreSQL. Las preferencias y los recuerdos privados requieren iniciar sesión; guardar la guía pública permite consultar el material ya descargado cuando no hay internet.
+
+El catálogo conserva la ardilla y reúne **cinco mascotas**. La capibara usa el identificador `capybara` y el nombre inicial **Rumi**. El estudio de [fauna de Satipo del IIAP](https://www.iiap.gob.pe/Archivos/publicaciones/Publicacion_1502.pdf) documenta al ronsoco, registrado como *Hydrochaeris hydrochaeris*, en el bosque de ribera de Río Tambo. Es una referencia para el personaje ilustrado, sin garantía de avistamiento.
 
 ## Ejecutar en una computadora
 
@@ -43,6 +47,8 @@ No abras `public/guide.html` como archivo suelto: las rutas de la API necesitan 
 ## Cuentas, datos y variables privadas
 
 Aplica [db/setup.sql](db/setup.sql) en un proyecto dedicado de Supabase. Crea perfiles, reglas RLS, la elección atómica de mascota, los registros de recuerdos y el depósito privado `recuerdos`. Configura en el servidor:
+
+En una base existente con cuatro mascotas, aplica [db/migrations/20261201_add_capybara.sql](db/migrations/20261201_add_capybara.sql): amplía la restricción de mascotas y el RPC, conserva la primera elección básica y no modifica usuarios ni estados Premium.
 
 | Variable | Utilidad |
 |---|---|
@@ -62,7 +68,7 @@ Se prefieren las claves modernas de Supabase. Cada petición lleva `apikey`; `Au
 
 Mantén la confirmación de correo en Supabase Auth. En la configuración de URLs, añade el origen de producción y la dirección local que se utilizará a las redirecciones permitidas. `PUBLIC_URL` debe corresponder al entorno que envía el correo. Al regresar del enlace, la web entrega los tokens de confirmación a su servidor, retira el fragmento de la dirección y recibe una cookie `HttpOnly`. Si la configuración de cuentas falta, la guía pública continúa disponible y el registro se identifica como pendiente de conexión.
 
-En Render, guarda las claves como variables privadas y define `PUBLIC_URL` con la URL HTTPS definitiva. El ZIP original de `tutor_idiomas`, sus archivos `.env` y las credenciales de otras cuentas no se copian al repositorio. La configuración y el contrato de la API están en [docs/CUENTAS.md](docs/CUENTAS.md). Los pagos necesitan precio, moneda, credenciales comerciales, confirmación auténtica del proveedor y un proceso de cancelación antes de habilitar cobros.
+En Render, guarda las claves como variables privadas y define `PUBLIC_URL` con la URL HTTPS definitiva. El ZIP original de `tutor_idiomas`, sus archivos `.env` y las credenciales de otras cuentas no se copian al repositorio. La configuración y el contrato de la API están en [docs/CUENTAS.md](docs/CUENTAS.md). El importe informativo es S/ 10 (PEN). Antes de habilitar cobros automáticos se necesitan credenciales comerciales, confirmación auténtica del proveedor y un proceso de cancelación. La verificación manual de Yape tampoco se sustituye con una selección del navegador.
 
 ## Estructura
 

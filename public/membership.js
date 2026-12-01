@@ -2,12 +2,12 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let state = {configured:false,user:null,profile:null}, selectedPet = null, paymentMethod = 'card';
+  let state = {configured:false,user:null,profile:null}, selectedPet = null;
   let confirmationError='';
   const themes = [{id:'selva',name:'Selva',color:'#146b50'},{id:'lavanda',name:'Lavanda',color:'#8561c5'},{id:'rosa',name:'Rosa',color:'#cf6394'},{id:'oceano',name:'Océano',color:'#2789a9'},{id:'atardecer',name:'Atardecer',color:'#d77944'}];
   const modal = $('#accountModal'), premiumModal = $('#premiumModal');
   if(window.TurismoPets?.css) {const style=document.createElement('style');style.textContent=window.TurismoPets.css;document.head.append(style);}
-  const petCaption=$('.pet-caption');if(petCaption&&window.TurismoPets){const preview=document.createElement('div');preview.className='pet-preview';preview.innerHTML=window.TurismoPets.catalog.map(p=>`<div>${window.TurismoPets.render(p.id)}<b>${esc(p.label)}</b></div>`).join('');petCaption.before(preview);}
+  const petCaption=$('.pet-caption');if(petCaption&&window.TurismoPets){const preview=document.createElement('div');preview.className='pet-preview';preview.innerHTML=window.TurismoPets.catalog.map(p=>`<div>${window.TurismoPets.render(p.id)}<b>${esc(p.label)}</b>${p.id==='squirrel'?'':`<button type="button" class="pet-play" data-pet-motion="${p.id}" aria-pressed="false" aria-label="Ver animación de ${esc(p.label)}">Ver animación</button>`}</div>`).join('');petCaption.before(preview);}
   const isPremium = () => !!state.user && state.profile?.is_premium === true;
   async function api(path, options={}) {
     const res = await fetch(path,{...options,headers:{'Content-Type':'application/json',...options.headers},cache:'no-store',credentials:'same-origin'});
@@ -99,8 +99,8 @@
   async function openAccount() { renderAccount(); if(!modal.open) modal.showModal();await refresh();renderAccount();if(confirmationError)notify(confirmationError); }
   async function openPremium() {
     if(modal.open) modal.close(); if(!premiumModal.open) premiumModal.showModal();
-    $('#premiumPaymentStatus').textContent='Tarjeta, PayPal y Plin están previstos. El precio y las cuentas de cobro todavía no están configurados; aquí no se realiza ningún cargo.';
-    try { const options=await api('/api/payments/options'); window.TurismoPaymentOptions=options; } catch {}
+    window.TurismoPayments?.render(window.TurismoPaymentOptions);
+    try { const options=await api('/api/payments/options'); window.TurismoPaymentOptions=options; window.TurismoPayments?.render(options); } catch {}
   }
   function requirePremium(feature) {
     if(isPremium()) return true;
@@ -117,16 +117,18 @@
       document.querySelectorAll('button[data-pet]').forEach(b=>{b.classList.toggle('selected',b===pet);b.setAttribute('aria-pressed',String(b===pet));});
       $('#petSave').disabled=!state.profile?.pet_id && !isPremium() && !$('#petConfirmAck').checked;
     }
-    const method=e.target.closest('[data-payment]');
-    if(method) {
-      paymentMethod=method.dataset.payment;
-      document.querySelectorAll('[data-payment]').forEach(b=>b.setAttribute('aria-pressed',String(b===method)));
-      const names={card:'Tarjeta',paypal:'PayPal',plin:'Plin'};
-      $('#premiumPaymentStatus').textContent=`${names[paymentMethod]} seleccionado. Falta configurar el precio y la cuenta del comercio para recibir pagos. Premium se activará únicamente después de verificar un pago real.`;
+    const play=e.target.closest('[data-pet-motion]');
+    if(play) {
+      const art=play.parentElement.querySelector('.pet-portrait');
+      if(!art || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const active=!art.classList.contains('is-playing');
+      art.classList.toggle('is-playing',active);play.setAttribute('aria-pressed',String(active));
+      play.textContent=active?'Ver ilustración':'Ver animación';
     }
   });
   $('#accountOpen').onclick=openAccount;
   $('#closeAccount').onclick=()=>modal.close(); $('#closePremium').onclick=()=>premiumModal.close();
+  premiumModal.addEventListener('close',()=>window.TurismoPayments?.reset());
   modal.addEventListener('click',e=>{if(e.target===modal) {const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();}});
   document.querySelectorAll('[data-auth-mode]').forEach(b=>b.onclick=()=>switchAuth(b.dataset.authMode));
   $('#authForm').onsubmit=async e=>{
