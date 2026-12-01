@@ -1,0 +1,286 @@
+{
+  "source": "Boletín Turístico 2025",
+  "note": "Agrupación por recorrido del manual, sin coordenadas verificadas de cada atractivo. Un recorrido puede salir de su distrito.",
+  "districts": [
+    {
+      "name": "Satipo",
+      "places": [
+        {
+          "id": "route-0-stop-0",
+          "name": "Plaza de Armas de Satipo"
+        },
+        {
+          "id": "route-0-stop-1",
+          "name": "Petroglifos de Huanacaure"
+        },
+        {
+          "id": "route-0-stop-2",
+          "name": "Catarata La Resistencia"
+        },
+        {
+          "id": "route-0-stop-3",
+          "name": "Recreo Las Garzas"
+        },
+        {
+          "id": "route-0-stop-4",
+          "name": "Parque Escultural El Águila"
+        },
+        {
+          "id": "route-0-stop-5",
+          "name": "Mirador Cerro Satélite"
+        },
+        {
+          "id": "route-0-stop-6",
+          "name": "Cafetería local de Satipo"
+        }
+      ]
+    },
+    {
+      "name": "Río Negro",
+      "places": [
+        {
+          "id": "route-1-stop-0",
+          "name": "Plaza de Armas de Satipo"
+        },
+        {
+          "id": "route-1-stop-1",
+          "name": "Desayuno típico en Río Negro"
+        },
+        {
+          "id": "route-1-stop-2",
+          "name": "Plaza intercultural de Río Negro"
+        },
+        {
+          "id": "route-1-stop-3",
+          "name": "Catarata Tsomontonari"
+        },
+        {
+          "id": "route-1-stop-4",
+          "name": "Finca Modelo Jack Fruit"
+        },
+        {
+          "id": "route-1-stop-5",
+          "name": "Cooperativa Cheni y piscigranja Boca Cheni"
+        },
+        {
+          "id": "route-1-stop-6",
+          "name": "Comunidad Nativa Yavirironi"
+        }
+      ]
+    },
+    {
+      "name": "Mazamari",
+      "places": [
+        {
+          "id": "route-2-stop-0",
+          "name": "Desayuno típico en Mazamari"
+        },
+        {
+          "id": "route-2-stop-1",
+          "name": "Parque Ecológico de Mazamari"
+        },
+        {
+          "id": "route-2-stop-2",
+          "name": "Piedra Dorada"
+        },
+        {
+          "id": "route-2-stop-3",
+          "name": "Cascada Las Vegas"
+        },
+        {
+          "id": "route-2-stop-4",
+          "name": "Restaurante Turístico Selva Central"
+        },
+        {
+          "id": "route-2-stop-5",
+          "name": "Comunidad Nativa Boca Capirushari"
+        },
+        {
+          "id": "route-2-stop-6",
+          "name": "Cafetería local de Mazamari"
+        }
+      ]
+    },
+    {
+      "name": "Llaylla",
+      "places": [
+        {
+          "id": "route-3-stop-0",
+          "name": "Plaza principal de Llaylla"
+        },
+        {
+          "id": "route-3-stop-1",
+          "name": "Desayuno típico en Llaylla"
+        },
+        {
+          "id": "route-3-stop-2",
+          "name": "Mirador San Juan Bautista"
+        },
+        {
+          "id": "route-3-stop-3",
+          "name": "Petroglifos de Santa Clara"
+        },
+        {
+          "id": "route-3-stop-4",
+          "name": "Cascada Santa Clara"
+        },
+        {
+          "id": "route-3-stop-5",
+          "name": "Destilería Durand"
+        },
+        {
+          "id": "route-3-stop-6",
+          "name": "Piedra Blanca de Llaylla"
+        }
+      ]
+    },
+    {
+      "name": "Pangoa",
+      "places": [
+        {
+          "id": "route-4-stop-0",
+          "name": "Plaza de Armas de Satipo"
+        },
+        {
+          "id": "route-4-stop-1",
+          "name": "Desayuno típico en Pangoa"
+        },
+        {
+          "id": "route-4-stop-2",
+          "name": "Plaza principal de Pangoa"
+        },
+        {
+          "id": "route-4-stop-3",
+          "name": "Petroglifos de Alto Chavini"
+        },
+        {
+          "id": "route-4-stop-4",
+          "name": "Recreo Mi Edén"
+        },
+        {
+          "id": "route-4-stop-5",
+          "name": "Catarata Tina de Piedra"
+        },
+        {
+          "id": "route-4-stop-6",
+          "name": "Pangoa Reserve"
+        }
+      ]
+    },
+    {
+      "name": "Coviriali",
+      "places": [
+        {
+          "id": "route-5-stop-0",
+          "name": "Plaza de Armas de Coviriali"
+        },
+        {
+          "id": "route-5-stop-1",
+          "name": "Desayuno típico en Coviriali"
+        },
+        {
+          "id": "route-5-stop-2",
+          "name": "Fundo Modelo de Cacao en Coviriali"
+        },
+        {
+          "id": "route-5-stop-3",
+          "name": "Mariposario de la Comunidad Nativa Umanavanti"
+        },
+        {
+          "id": "route-5-stop-4",
+          "name": "Catarata San Andrés"
+        },
+        {
+          "id": "route-5-stop-5",
+          "name": "Balneario Bellavista"
+        },
+        {
+          "id": "route-5-stop-6",
+          "name": "Mini zoológico Ven y Verás"
+        }
+      ]
+    },
+    {
+      "name": "Pampa Hermosa",
+      "places": [
+        {
+          "id": "route-6-stop-0",
+          "name": "Plaza de Armas de Satipo"
+        },
+        {
+          "id": "route-6-stop-1",
+          "name": "Desayuno típico en Pampa Hermosa"
+        },
+        {
+          "id": "route-6-stop-2",
+          "name": "Laguna de Tuctuca"
+        },
+        {
+          "id": "route-6-stop-3",
+          "name": "Bosque de Piedras y Mirador El Waly"
+        },
+        {
+          "id": "route-6-stop-4",
+          "name": "Plantas de lácteos de Toldopampa"
+        },
+        {
+          "id": "route-6-stop-5",
+          "name": "Coffee Centro Satipo"
+        },
+        {
+          "id": "route-6-stop-6",
+          "name": "Petroglifos de Huanacaure"
+        },
+        {
+          "id": "route-6-stop-7",
+          "name": "Cascada Gallito de las Rocas"
+        },
+        {
+          "id": "route-6-stop-8",
+          "name": "Cascada Las Monas"
+        },
+        {
+          "id": "route-6-stop-9",
+          "name": "Piscigranja El Rey Truchón"
+        },
+        {
+          "id": "route-6-stop-10",
+          "name": "Plaza principal de Mariposa"
+        }
+      ]
+    },
+    {
+      "name": "Río Tambo",
+      "places": [
+        {
+          "id": "route-7-stop-0",
+          "name": "Convento Franciscano de Puerto Ocopa"
+        },
+        {
+          "id": "route-7-stop-1",
+          "name": "Puente de Puerto Ocopa"
+        },
+        {
+          "id": "route-7-stop-2",
+          "name": "Paseo fluvial a la Comunidad Nativa Betania"
+        },
+        {
+          "id": "route-7-stop-3",
+          "name": "Barco de Piedra"
+        },
+        {
+          "id": "route-7-stop-4",
+          "name": "Comunidad Nativa Betania"
+        },
+        {
+          "id": "route-7-stop-5",
+          "name": "Piscina Natural de Betania"
+        },
+        {
+          "id": "route-7-stop-6",
+          "name": "Duchas Naturales de Betania"
+        }
+      ]
+    }
+  ]
+}

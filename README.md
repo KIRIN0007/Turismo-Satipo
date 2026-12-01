@@ -87,4 +87,3 @@ Las páginas originales del boletín se conservan para consulta. Algunas imágen
 ## Verificación
 
 Ejecuta `npm test` para las pruebas configuradas del asistente y material multilingüe. La suite de cuentas puede ejecutarse directamente con `node --test tests/accounts.test.mjs`; comprueba sesión, permisos básicos/Premium, propiedad de recuerdos, origen de solicitudes, fotos y geocerca con un proveedor simulado. Las pruebas aisladas no reemplazan comprobar el correo real, permisos de cámara/GPS ni la configuración de producción.
-
