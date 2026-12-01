@@ -74,10 +74,17 @@
   }
   function renderVoices() {
     const select=$('#preferredVoice'); if(!select) return;
+    const voices=availableVoices(),saved=state.profile?.voice||'';
     select.replaceChildren(new Option('Voz automática del navegador',''));
-    for(const v of availableVoices()) select.add(new Option(`${v.name} · ${v.lang}`,v.voiceURI));
-    select.value=state.profile?.voice||'';
-    $('#voiceAvailability').textContent=availableVoices().length?'Las voces disponibles dependen de este navegador.':'Este navegador todavía no ofrece voces. Se usará la voz automática cuando esté disponible.';
+    for(const v of voices) select.add(new Option(`${v.name} · ${v.lang}`,v.voiceURI));
+    if(saved&&!voices.some(v=>v.voiceURI===saved))select.add(new Option('Voz guardada (no disponible aquí)',saved));
+    select.value=saved;
+    const updateAvailability=()=>{
+      const missing=!!select.value&&!voices.some(v=>v.voiceURI===select.value);
+      $('#testVoice').disabled=missing||!voices.length;
+      $('#voiceAvailability').textContent=missing?'Tu voz guardada no está disponible en este navegador. La conservamos en tu cuenta; aquí no puede reproducirse.':voices.length?'Las voces y su lectura dependen de este navegador.':'Este navegador todavía no ofrece voces disponibles. La prueba de voz no está disponible.';
+    };
+    select.onchange=updateAvailability;updateAvailability();
   }
   function renderAccount() {
     $('#authPanel').hidden=!!state.user; $('#memberPanel').hidden=!state.user;
@@ -122,6 +129,16 @@
       const art=play.parentElement.querySelector('.pet-portrait');
       if(!art || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const active=!art.classList.contains('is-playing');
+      const clip=art.querySelector('.pet-motion');
+      if(active && clip && !art.classList.contains('is-ready')) {
+        const ready=()=>{if(clip.naturalWidth)art.classList.add('is-ready');};
+        if(clip.complete && clip.naturalWidth) ready();
+        else {
+          clip.addEventListener('load',ready,{once:true});
+          clip.addEventListener('error',()=>{art.classList.remove('is-playing');play.setAttribute('aria-pressed','false');play.textContent='Animación no disponible';play.disabled=true;},{once:true});
+          clip.loading='eager';
+        }
+      }
       art.classList.toggle('is-playing',active);play.setAttribute('aria-pressed',String(active));
       play.textContent=active?'Ver ilustración':'Ver animación';
     }

@@ -163,15 +163,16 @@
     .pet-portrait img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
     .pet-portrait .pet-still{animation:turismo-portrait-breathe 4s ease-in-out infinite;transform-origin:50% 90%}
     .pet-portrait .pet-motion{display:none}
-    .pet-portrait.is-playing .pet-still{visibility:hidden}
-    .pet-portrait.is-playing .pet-motion{display:block}
+    .pet-portrait.is-playing.is-ready .pet-still{visibility:hidden}
+    .pet-portrait.is-playing .pet-motion{display:block;opacity:0}
+    .pet-portrait.is-playing.is-ready .pet-motion{opacity:1}
     @keyframes turismo-portrait-breathe{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(1deg)}}
     .turismo-pet.pet--still * {animation:none!important}
     @keyframes turismo-pet-breathe {0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(1.015)}}
     @keyframes turismo-pet-tail {0%,100%{transform:rotate(0deg)}45%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}}
     @keyframes turismo-pet-wave {0%,65%,100%{transform:rotate(0deg)}72%,85%{transform:rotate(-9deg)}78%,91%{transform:rotate(6deg)}}
     @keyframes turismo-pet-blink {0%,44%,48%,100%{transform:scaleY(1)}45.7%,46.5%{transform:scaleY(.08)}}
-    @media(prefers-reduced-motion:reduce){.turismo-pet *{animation:none!important}.pet-portrait.is-playing .pet-still{visibility:visible}.pet-portrait.is-playing .pet-motion{display:none}}
+    @media(prefers-reduced-motion:reduce){.turismo-pet *{animation:none!important}.pet-portrait.is-playing.is-ready .pet-still{visibility:visible}.pet-portrait.is-playing .pet-motion{display:none}}
   `;
   let serial = 0;
   const escape = text => String(text).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
