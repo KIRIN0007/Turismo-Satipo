@@ -1,0 +1,6 @@
+project_id = "turismo-satipo"
+
+[functions.tourism-private]
+# The handler validates each user's JWT with Auth GetUser and owner-only RLS.
+# API-key JWTs, missing sessions, and unsupported operations are rejected.
+verify_jwt = false

@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import {Buffer} from 'node:buffer';
 import {readFile} from 'node:fs/promises';
 
 const PETS=['squirrel','gallito','toucan','coati','capybara'];
@@ -13,8 +14,12 @@ const publicKey=e=>e.SUPABASE_PUBLISHABLE_KEY||e.SUPABASE_ANON_KEY;
 const secretKey=e=>e.SUPABASE_SECRET_KEY||e.SUPABASE_SERVICE_ROLE_KEY;
 const modernKey=key=>/^sb_(?:publishable|secret)_/.test(key);
 const configured=e=>Boolean(e.SUPABASE_URL&&publicKey(e));
-const serviceConfigured=e=>Boolean(e.SUPABASE_URL&&secretKey(e));
-function requireService(env){if(!serviceConfigured(env))throw new APIError(503,'Tu cuenta está disponible. Guardar mascotas y recuerdos privados está pendiente de configuración en el servidor.');}
+const localServiceConfigured=e=>Boolean(e.SUPABASE_URL&&secretKey(e));
+function privateFunctionURL(env){
+ try{const target=new URL(env.SUPABASE_PRIVATE_FUNCTION_URL),project=new URL(env.SUPABASE_URL);return target.protocol==='https:'&&target.origin===project.origin&&target.pathname==='/functions/v1/tourism-private'&&!target.username&&!target.password&&!target.search&&!target.hash?target:null;}catch{return null;}
+}
+const serviceConfigured=e=>Boolean(privateFunctionURL(e)||localServiceConfigured(e));
+function requireService(env){if(!localServiceConfigured(env))throw new APIError(503,'Tu cuenta está disponible. Guardar mascotas y recuerdos privados está pendiente de configuración en el servidor.');}
 const normalize=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function cookieOptions(request,env){return `Path=/; HttpOnly; SameSite=Lax${new URL(request.url).protocol==='https:'||env.NODE_ENV==='production'?'; Secure':''}`;}
 function clearCookie(request,env){return `${COOKIE}=; Max-Age=0; ${cookieOptions(request,env)}`;}
@@ -54,6 +59,18 @@ async function call(env,path,{method='GET',body,service=false,token,headers={}}=
  return fetch(env.SUPABASE_URL.replace(/\/$/,'')+path,{method,headers:requestHeaders,...(body!==undefined?{body:body instanceof Uint8Array?body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
 }
 async function getJSON(response){try{return await response.json();}catch{return null;}}
+async function delegatePrivate(env,auth,method,resource,body,id,cookies){
+ const target=privateFunctionURL(env);if(!target||!auth.token||modernKey(auth.token))throw new APIError(503,'Los servicios privados no están disponibles.');
+ target.searchParams.set('resource',resource);if(id)target.searchParams.set('id',id);
+ let response;try{response=await fetch(target.href,{method,headers:{'Content-Type':'application/json',apikey:publicKey(env),Authorization:'Bearer '+auth.token},...(body===undefined?{}:{body:JSON.stringify(body)}),redirect:'error',signal:AbortSignal.timeout(55000)});}catch{throw new APIError(503,'No pudimos conectar con los servicios privados. Inténtalo nuevamente.');}
+ const data=await getJSON(response);if(!data||Array.isArray(data)||typeof data!=='object')throw new APIError(503,'Los servicios privados no pudieron responder.');
+ // The trusted Edge adapter runs accountAPI again. Forward its public JSON
+ // contract, never its cookies, headers, environment, or additional fields.
+ const allowed=['configured','serviceConfigured','profile','memories','memory','ok','error','retryable'];
+ const payload=Object.fromEntries(Object.entries(data).filter(([key])=>allowed.includes(key)));
+ if(!Object.keys(payload).length)throw new APIError(503,'Los servicios privados no pudieron responder.');
+ return json(payload,response.status,cookies);
+}
 async function userForToken(env,token){
  if(!token)return null;
  const response=await call(env,'/auth/v1/user',{token});
@@ -114,6 +131,7 @@ export function districtFromGeoJSON(geography,lat,lng){
 }
 export async function locateDistrict(lat,lng,env={}){
  if(typeof env.SATIPO_GEOFENCE==='function')return env.SATIPO_GEOFENCE(lat,lng);
+ if(env.SATIPO_GEOGRAPHY!==undefined){const geography=env.SATIPO_GEOGRAPHY;if(geography?.type!=='FeatureCollection'||!Array.isArray(geography.features)||!geography.features.length)return {configured:false,inside:false};return districtFromGeoJSON(geography,lat,lng);}
  let geography;try{geography=JSON.parse(await readFile(new URL('../public/data/satipo-geography.json',import.meta.url),'utf8'));}catch{return {configured:false,inside:false};}
  return districtFromGeoJSON(geography,lat,lng);
 }
@@ -191,15 +209,25 @@ export async function accountAPI(request,env={}){
   if(path==='/api/account'&&method==='GET')return json({configured:true,serviceConfigured:serviceConfigured(env),user:publicUser(user),profile:await profileFor(env,user,auth.token)},200,cookies);
   if(path==='/api/account/profile'&&method==='PATCH'){
    const changes=validateProfile(await bodyJSON(request));
+   if(privateFunctionURL(env))return await delegatePrivate(env,auth,method,'profile',changes,undefined,cookies);
    const response=await call(env,'/rest/v1/rpc/update_tourism_profile',{method:'POST',service:true,body:{p_user_id:user.id,p_changes:changes}});
    if(!response.ok){const error=await getJSON(response);throw new APIError(['42501','PT403'].includes(error?.code)?403:400,['42501','PT403'].includes(error?.code)?'El plan básico conserva la primera mascota. Los cambios de mascota, nombre, colores y voz requieren Premium.':'No se pudo guardar la configuración. Revisa las opciones.');}
    const profile=await getJSON(response);return json({configured:true,serviceConfigured:serviceConfigured(env),profile:Array.isArray(profile)?profile[0]:profile},200,cookies);
   }
-  if(path==='/api/memories'&&method==='GET')return json({memories:await memoryList(env,user)},200,cookies);
-  if(path==='/api/memories'&&method==='POST')return json({memory:await createMemory(await bodyJSON(request),env,user,await profileFor(env,user,auth.token))},201,cookies);
+  if(path==='/api/memories'&&method==='GET'){if(privateFunctionURL(env))return await delegatePrivate(env,auth,method,'memories',undefined,undefined,cookies);return json({memories:await memoryList(env,user)},200,cookies);}
+  if(path==='/api/memories'&&method==='POST'){
+   const body=await bodyJSON(request),profile=await profileFor(env,user,auth.token);
+   if(privateFunctionURL(env)){
+    if(!profile.is_premium)throw new APIError(403,'La cámara y los recuerdos en tu cuenta están disponibles con Premium.');
+    const fields=['image','lat','lng','accuracy','district','placeId','caption'];
+    return await delegatePrivate(env,auth,method,'memories',Object.fromEntries(Object.entries(body).filter(([key])=>fields.includes(key))),undefined,cookies);
+   }
+   return json({memory:await createMemory(body,env,user,profile)},201,cookies);
+  }
   if((path==='/api/memories'||/^\/api\/memories\/[^/]+$/.test(path))&&method==='DELETE'){
    const id=path==='/api/memories'?url.searchParams.get('id'):path.split('/').at(-1);
-   if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id||''))throw new APIError(400,'El recuerdo no es válido.');
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id||''))throw new APIError(400,'El recuerdo no es válido.');
+   if(privateFunctionURL(env))return await delegatePrivate(env,auth,method,'memories',undefined,id,cookies);
    const response=await call(env,'/rest/v1/memories?id=eq.'+id+'&user_id=eq.'+encodeURIComponent(user.id)+'&select=id,object_path&limit=1',{service:true});
    if(!response.ok)throw new APIError(503,'No pudimos consultar el recuerdo.');
    const rows=await getJSON(response);if(!rows?.[0])throw new APIError(404,'No encontramos ese recuerdo en tu cuenta.');

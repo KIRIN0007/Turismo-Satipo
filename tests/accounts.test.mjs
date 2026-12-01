@@ -1,6 +1,6 @@
 import test,{afterEach} from 'node:test';
 import assert from 'node:assert/strict';
-import {accountAPI,districtFromGeoJSON} from '../server/accounts.mjs';
+import {accountAPI,districtFromGeoJSON,locateDistrict} from '../server/accounts.mjs';
 
 const originalFetch=globalThis.fetch;
 afterEach(()=>{globalThis.fetch=originalFetch});
@@ -8,6 +8,8 @@ const uid='6f7f6202-322e-4f42-97ed-19a481bb2f65',other='9e23a31b-e90e-462a-8aa8-
 const env={SUPABASE_URL:'https://test.supabase.co',SUPABASE_ANON_KEY:'test-anon',SUPABASE_SERVICE_ROLE_KEY:'test-private',PUBLIC_URL:'https://turismo.example',SATIPO_GEOFENCE:()=>({configured:true,inside:true,district:'Satipo'})};
 const modernEnv={SUPABASE_URL:env.SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture_only',SUPABASE_SECRET_KEY:'sb_secret_fixture_only',PUBLIC_URL:env.PUBLIC_URL,SATIPO_GEOFENCE:env.SATIPO_GEOFENCE};
 const authOnlyEnv={...modernEnv,SUPABASE_SECRET_KEY:undefined};
+const edgeEnv={...authOnlyEnv,SUPABASE_PRIVATE_FUNCTION_URL:env.SUPABASE_URL+'/functions/v1/tourism-private'};
+const edgeGeography={type:'FeatureCollection',features:[{properties:{district:'Satipo'},geometry:{type:'Polygon',coordinates:[[[-75,-12],[-73,-12],[-73,-10],[-75,-10],[-75,-12]]]}}]};
 const stored=(a='good',r='refresh')=>'ts_session='+Buffer.from(JSON.stringify({a,r})).toString('base64url');
 let visitor=0;
 function request(path='/api/account',method='GET',body,options={}){
@@ -19,6 +21,16 @@ function harness(options={}){
  globalThis.fetch=async(raw,init={})=>{
   const url=new URL(raw),path=url.pathname,method=init.method||'GET',headers=new Headers(init.headers),body=init.body instanceof Uint8Array?init.body:init.body?JSON.parse(init.body):null;
   calls.push({url,path,method,headers,body});
+  if(path==='/functions/v1/tourism-private'){
+   if(options.edgeThrows)throw Error('Private function unavailable');
+   if(options.edgeResponse)return options.edgeResponse.clone();
+   assert.equal(headers.get('apikey'),modernEnv.SUPABASE_PUBLISHABLE_KEY);assert.ok(['Bearer good','Bearer fresh'].includes(headers.get('authorization')));assert.equal(headers.get('cookie'),null);
+   const resource=url.searchParams.get('resource'),id=url.searchParams.get('id');assert.ok(['profile','memories'].includes(resource));
+   const target='https://test.supabase.co'+(resource==='profile'?'/api/account/profile':'/api/memories')+(id?'?id='+encodeURIComponent(id):'');
+   // Model the Edge adapter: authenticate again through the same accountAPI,
+   // with its own runtime key and bundled geography, and no proxy recursion.
+   return accountAPI(new Request(target,{method,headers:{Origin:'https://test.supabase.co','Content-Type':'application/json',Cookie:stored(headers.get('authorization').slice(7),'')},...(body===null?{}:{body:JSON.stringify(body)})}),{...modernEnv,SATIPO_GEOFENCE:undefined,SATIPO_GEOGRAPHY:edgeGeography,SUPABASE_PRIVATE_FUNCTION_URL:undefined});
+  }
   if(path==='/auth/v1/user')return !options.invalidUser&&['Bearer good','Bearer fresh'].includes(headers.get('authorization'))?Response.json({id:uid,email:'ana@example.com'}):Response.json({error:'Invalid token'},{status:401});
   if(path==='/auth/v1/signup')return Response.json(options.confirmation?{user:{id:uid}}:{access_token:'good',refresh_token:'refresh'});
   if(path==='/auth/v1/token'){
@@ -92,6 +104,57 @@ test('a missing server key does not allow a browser to forge Premium or another 
  const h=harness();assert.equal((await accountAPI(request('/api/account/profile','PATCH',{is_premium:true}),authOnlyEnv)).status,400);assert.equal((await accountAPI(request('/api/memories','POST',{...photo,is_premium:true}),authOnlyEnv)).status,403);assert.equal(h.profile.is_premium,false);assert.ok(!h.calls.some(c=>c.path.includes('/rpc/')||c.path.startsWith('/storage/')));
  const forged=await accountAPI(request('/api/account','GET',undefined,{headers:{Cookie:stored('forged','')}}),authOnlyEnv);assert.equal((await forged.json()).user,null);assert.match(forged.headers.get('set-cookie'),/Max-Age=0/);
  const foreign=harness({profile:{id:other,is_premium:true}});const response=await accountAPI(request(),authOnlyEnv);assert.equal(response.status,503);assert.ok(!(await response.text()).includes(other));assert.ok(!foreign.calls.some(c=>c.path.includes('/rpc/')));
+});
+test('a same-project private endpoint enables services and takes priority over a stale local secret',async()=>{
+ const h=harness({secretKey:modernEnv.SUPABASE_SECRET_KEY});const runtime={...edgeEnv,SUPABASE_SECRET_KEY:'stale-local-secret-fixture'};
+ const session=await(await accountAPI(request(),runtime)).json();assert.equal(session.serviceConfigured,true);
+ const response=await accountAPI(request('/api/account/profile','PATCH',{petId:'capybara'}),runtime);assert.equal(response.status,200);assert.equal((await response.json()).profile.pet_name,'Rumi');assert.equal(h.calls.filter(c=>c.path==='/functions/v1/tourism-private').length,1);
+ const forwarded=h.calls.find(c=>c.path==='/functions/v1/tourism-private');assert.equal(forwarded.method,'PATCH');assert.equal(forwarded.url.searchParams.get('resource'),'profile');assert.deepEqual(forwarded.body,{petId:'capybara'});assert.deepEqual([...forwarded.headers.keys()].sort(),['apikey','authorization','content-type']);assert.equal(forwarded.headers.get('authorization'),'Bearer good');assert.ok(!JSON.stringify(forwarded.body).includes('refresh'));assert.ok(h.calls.filter(c=>c.path.includes('/rpc/')).every(c=>c.headers.get('apikey')===modernEnv.SUPABASE_SECRET_KEY));
+});
+test('delegated memory CRUD rechecks Premium, geofence and ownership through the same core API',async()=>{
+ const h=harness({profile:{is_premium:true},secretKey:modernEnv.SUPABASE_SECRET_KEY,rows:[{id:mid,user_id:other,object_path:other+'/private.jpg'}]});
+ const created=await accountAPI(request('/api/memories','POST',{...photo,env:{SUPABASE_SECRET_KEY:'client-value'},cookie:'client-cookie',refreshToken:'client-refresh',is_premium:true}),edgeEnv);assert.equal(created.status,201);const memory=(await created.json()).memory;
+ const upload=h.calls.find(c=>c.path==='/functions/v1/tourism-private'&&c.method==='POST');assert.deepEqual(Object.keys(upload.body).sort(),['accuracy','caption','district','image','lat','lng','placeId'].sort());assert.equal(upload.headers.get('cookie'),null);assert.equal(upload.body.env,undefined);
+ const listed=await(await accountAPI(request('/api/memories?user_id='+other),edgeEnv)).json();assert.equal(listed.memories.length,1);assert.equal(listed.memories[0].id,memory.id);
+ assert.equal((await accountAPI(request('/api/memories?id='+mid,'DELETE'),edgeEnv)).status,404);assert.equal((await accountAPI(request('/api/memories/'+memory.id,'DELETE'),edgeEnv)).status,200);
+ assert.equal((await accountAPI(request('/api/memories','POST',{...photo,lat:-33,lng:-70}),edgeEnv)).status,422);
+ assert.deepEqual(h.calls.filter(c=>c.path==='/functions/v1/tourism-private').map(c=>[c.method,c.url.searchParams.get('resource')]),[['POST','memories'],['GET','memories'],['DELETE','memories'],['DELETE','memories'],['POST','memories']]);assert.ok(h.calls.some(c=>c.path.includes('/object/sign/')));
+});
+test('delegation rejects forged entitlements, untrusted origins, invalid IDs and oversized bodies before forwarding',async()=>{
+ const h=harness({secretKey:modernEnv.SUPABASE_SECRET_KEY});
+ assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petId:'capybara',env:{},cookie:'client'}),edgeEnv)).status,400);
+ assert.equal((await accountAPI(request('/api/account/profile','PATCH',{is_premium:true}),edgeEnv)).status,400);
+ assert.equal((await accountAPI(request('/api/memories','POST',{...photo,is_premium:true}),edgeEnv)).status,403);
+ assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petId:'coati'},{headers:{Origin:'https://evil.example'}}),edgeEnv)).status,403);
+ assert.equal((await accountAPI(request('/api/memories?id=bad-id','DELETE'),edgeEnv)).status,400);
+ assert.equal((await accountAPI(request('/api/account/profile','PATCH',{voice:'x'.repeat(3*1024*1024)}),edgeEnv)).status,413);
+ assert.equal((await accountAPI(request('/api/memories','POST',{...photo,caption:'x'.repeat(3*1024*1024)}),edgeEnv)).status,413);
+ assert.ok(!h.calls.some(c=>c.path==='/functions/v1/tourism-private'));
+});
+test('a private endpoint can never become an arbitrary host path query or credential proxy',async()=>{
+ const h=harness();
+ for(const endpoint of ['https://evil.example/functions/v1/tourism-private','http://test.supabase.co/functions/v1/tourism-private','https://test.supabase.co/functions/v1/other','https://test.supabase.co/functions/v1/tourism-private?resource=admin','https://test.supabase.co/functions/v1/tourism-private#fragment','https://user:password@test.supabase.co/functions/v1/tourism-private','https://test.supabase.co:8443/functions/v1/tourism-private']){
+  const runtime={...authOnlyEnv,SUPABASE_PRIVATE_FUNCTION_URL:endpoint};const state=await(await accountAPI(request('/api/account','GET',undefined,{headers:{Cookie:''}}),runtime)).json();assert.equal(state.serviceConfigured,false);
+  assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petId:'coati'}),runtime)).status,503);
+ }
+ assert.ok(h.calls.every(c=>c.url.origin===env.SUPABASE_URL&&c.path==='/auth/v1/user'));
+});
+test('delegation uses only revalidated access JWTs and never forwards refresh tokens or cookies',async()=>{
+ const h=harness({secretKey:modernEnv.SUPABASE_SECRET_KEY});
+ assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petId:'coati'},{headers:{Cookie:stored('forged','')}}),edgeEnv)).status,401);assert.ok(!h.calls.some(c=>c.path==='/functions/v1/tourism-private'));
+ const response=await accountAPI(request('/api/account/profile','PATCH',{petId:'capybara'},{headers:{Cookie:stored('expired','fixture-refresh-secret'),'x-client-secret':'do-not-forward'}}),edgeEnv);assert.equal(response.status,200);assert.match(response.headers.get('set-cookie'),/HttpOnly/);
+ const forwarded=h.calls.find(c=>c.path==='/functions/v1/tourism-private');assert.equal(forwarded.headers.get('authorization'),'Bearer fresh');assert.equal(forwarded.headers.get('cookie'),null);assert.equal(forwarded.headers.get('x-client-secret'),null);assert.ok(!JSON.stringify(forwarded.body).includes('fixture-refresh-secret'));
+});
+test('private function errors preserve public status and flags without leaking upstream cookies or falling back',async()=>{
+ for(const status of [401,403,429]){
+  const h=harness({edgeResponse:Response.json({error:'Servicio privado rechazó la solicitud.',retryable:true,serviceConfigured:true,environment:{secret:'not-public'}},{status,headers:{'Set-Cookie':'unexpected=not-public'}})});
+  const response=await accountAPI(request('/api/account/profile','PATCH',{petId:'capybara'}),{...edgeEnv,SUPABASE_SECRET_KEY:'stale-fixture'});assert.equal(response.status,status);assert.deepEqual(await response.json(),{error:'Servicio privado rechazó la solicitud.',retryable:true,serviceConfigured:true});assert.equal(response.headers.get('set-cookie'),null);assert.equal(h.calls.filter(c=>c.path==='/functions/v1/tourism-private').length,1);assert.ok(!h.calls.some(c=>c.path.includes('/rpc/')));
+ }
+ for(const options of [{edgeThrows:true},{edgeResponse:new Response('<html>Unavailable</html>',{status:502})}]){const h=harness(options);assert.equal((await accountAPI(request('/api/memories'),edgeEnv)).status,503);assert.ok(!h.calls.some(c=>c.path==='/rest/v1/memories'));}
+});
+test('prebundled Edge geography is used directly and invalid injected data fails closed',async()=>{
+ const geography={type:'FeatureCollection',features:[{properties:{district:'Distrito de prueba'},geometry:{type:'Polygon',coordinates:[[[0,0],[5,0],[5,5],[0,5],[0,0]]]}}]};
+ assert.deepEqual(await locateDistrict(2,2,{SATIPO_GEOGRAPHY:geography}),{configured:true,inside:true,district:'Distrito de prueba'});assert.deepEqual(await locateDistrict(10,10,{SATIPO_GEOGRAPHY:geography}),{configured:true,inside:false});assert.deepEqual(await locateDistrict(2,2,{SATIPO_GEOGRAPHY:{}}),{configured:false,inside:false});
 });
 test('payment options show ten soles, a card demo and manual Yape while Plin remains pending',async()=>{
  const h=harness();const response=await accountAPI(request('/api/payments/options'),{}),data=await response.json();assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');assert.equal(data.configured,false);assert.equal(data.price,10);assert.equal(data.currency,'PEN');assert.equal(data.status,'pending');
