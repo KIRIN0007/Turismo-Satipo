@@ -20,7 +20,7 @@ export function bulletinFallback(query:string,language:string|undefined){
 }
 
 export async function answerWithRecovery(system:string,messages:Message[],query:string,language:string|undefined,env:Env,sources:{archivo:string,pagina:number}[]=[]){
- const model=env.GEMINI_MODEL||'gemini-2.5-flash';let lastStatus=502;
+ const model=env.GEMINI_MODEL||'gemini-3.5-flash-lite';let lastStatus=502;
  const body=JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:{maxOutputTokens:1400,temperature:0.3}});
  for(let attempt=0;attempt<2;attempt++){
   if(attempt)await new Promise(resolve=>setTimeout(resolve,700));

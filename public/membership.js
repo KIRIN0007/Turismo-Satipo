@@ -31,7 +31,7 @@
   function updatePage() {
     const p=state.profile;
     document.documentElement.dataset.theme=isPremium() ? (p.theme||'selva') : 'selva';
-    $('#accountOpen').textContent=state.user ? (p?.display_name || 'Mi cuenta') : 'Entrar / Registrarme';
+    $('#accountOpen').textContent=state.user ? 'Mi cuenta' : 'Entrar / Registrarme';
     const summary=$('#memberSummary');
     if(state.user && p?.pet_id) {
       summary.innerHTML=`<span class="member-avatar">${petMarkup(p.pet_id)}</span><div><span class="tier-label">${isPremium()?'PREMIUM':'CUENTA BÁSICA'}</span><h3>${esc(p.pet_name || 'Tu compañera de viaje')}</h3><p>${isPremium()?'Tu mascota, tus colores y tus recuerdos, contigo.':'Tu primera mascota ya está guardada en tu cuenta.'}</p><button class="journey-button light" data-account>Ver mi cuenta</button></div>`;

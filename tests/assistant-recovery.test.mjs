@@ -8,6 +8,15 @@ afterEach(()=>{globalThis.fetch=originalFetch});
 const request=(text='Busco miradores para mi visita',language='es')=>new Request('https://satipo.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://satipo.test','cf-connecting-ip':String(++visitor)},body:JSON.stringify({messages:[{role:'user',content:text}],language})});
 const generated=text=>Response.json({candidates:[{content:{parts:[{text}]}}]});
 
+test('uses the current Flash-Lite endpoint when no model override is configured',async()=>{
+ let calls=0;globalThis.fetch=async(url,options)=>{
+  calls++;assert.equal(String(url),'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
+  assert.equal(options.headers['x-goog-api-key'],'local-test-value');return generated('Respuesta de prueba.');
+ };
+ const res=await assistantAPI(request(),{GEMINI_API_KEY:'local-test-value'}),data=await res.json();
+ assert.equal(calls,1);assert.equal(res.status,200);assert.equal(data.mode,'ai');assert.equal(data.answer,'Respuesta de prueba.');
+});
+
 test('retries one temporary provider failure and returns the AI response',async()=>{
  let calls=0;globalThis.fetch=async()=>++calls===1?new Response('',{status:503}):generated('El mirador está en la ruta Satipo.');
  const res=await assistantAPI(request(),env),data=await res.json();
