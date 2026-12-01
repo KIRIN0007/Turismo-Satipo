@@ -1,0 +1,101 @@
+# One-time publication helper. It imports only missing tracked baseline files,
+# verifies every staged byte against the reviewed local code tree, and stops on
+# any difference. No baseline scripts, npm commands, or user secrets are used.
+name: Import verified Satipo baseline assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/bootstrap-assets.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: turismo-satipo-bootstrap-assets
+  cancel-in-progress: false
+
+jobs:
+  import-verified-baseline:
+    if: github.repository == 'KIRIN0007/Turismo-Satipo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOURCE_COMMIT: 7226dfae8ff00020f276a3cfe78194b7dd5afac8
+      EXPECTED_ASSETS_TREE: 52f17f4a22e9cf63aff4cd5a682ff14a7a4dc1cb
+      EXPECTED_CODE_TREE: c1fedaa8cfb73fb05c798cde6223b71b70236d4e
+      EXPECTED_CODE_FILES: '135'
+    steps:
+      - name: Check out target using the built-in repository token
+        # Official actions/checkout v6 tag verified through the GitHub Git refs
+        # API on 2026-12-01; pinned to its complete immutable commit SHA.
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Fetch the fixed public baseline and copy missing files
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$(mktemp -d "$RUNNER_TEMP/turismo-baseline.XXXXXX")"
+          git -C "$source_dir" -c core.hooksPath=/dev/null init --quiet
+          git -C "$source_dir" remote add origin https://github.com/asax3374-sys/TRABAJO-GRUPAL.git
+          git -C "$source_dir" -c core.hooksPath=/dev/null fetch --quiet --no-tags --depth=1 origin "$SOURCE_COMMIT"
+          git -C "$source_dir" -c core.hooksPath=/dev/null checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$source_dir" rev-parse HEAD)" = "$SOURCE_COMMIT"
+          test "$(git -C "$source_dir" rev-parse HEAD:public/assets)" = "$EXPECTED_ASSETS_TREE"
+
+          # Existing reviewed text files stay intact. Do not copy source Git
+          # metadata or source automation, and do not execute source programs.
+          rsync -a --ignore-existing --exclude='.git/' --exclude='.github/' "$source_dir/" "$GITHUB_WORKSPACE/"
+
+      - name: Verify assets and the complete reviewed code tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          git add --all
+          staged_tree="$(git write-tree)"
+          assets_tree="$(git rev-parse "${staged_tree}:public/assets")"
+          if [ "$assets_tree" != "$EXPECTED_ASSETS_TREE" ]; then
+            printf '::error::The asset tree differs from the reviewed 85-file baseline.\n'
+            exit 1
+          fi
+
+          # Remove only the bootstrap's index entry for the comparison. The
+          # workflow stays on disk and is restored to the index before commit.
+          git rm --cached -- .github/workflows/bootstrap-assets.yml
+          code_tree="$(git write-tree)"
+          code_files="$(git ls-tree -r --name-only "$code_tree" | wc -l | tr -d '[:space:]')"
+          git add -- .github/workflows/bootstrap-assets.yml
+          if [ "$code_tree" != "$EXPECTED_CODE_TREE" ] || [ "$code_files" != "$EXPECTED_CODE_FILES" ]; then
+            printf '::error::The full code tree differs from the reviewed 135-file release. No commit or push was made.\n'
+            printf '{"expectedCodeTree":"%s","actualCodeTree":"%s","fileCount":%s,"verified":false}\n' "$EXPECTED_CODE_TREE" "$code_tree" "$code_files"
+            exit 1
+          fi
+          printf '{"sourceCommit":"%s","assetsTree":"%s","codeTree":"%s","fileCount":%s,"verified":true}\n' "$SOURCE_COMMIT" "$assets_tree" "$code_tree" "$code_files"
+
+      - name: Commit and push only the verified import
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          # Credentials belong to checkout's temporary configuration. Reject
+          # unexpected origins without printing credentials or remote settings.
+          origin_url="$(git remote get-url origin)"
+          if [ "$origin_url" != "https://github.com/KIRIN0007/Turismo-Satipo" ] && [ "$origin_url" != "https://github.com/KIRIN0007/Turismo-Satipo.git" ]; then
+            printf '::error::Unexpected target origin; refusing to push.\n'
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            printf 'The reviewed baseline is already present; no new commit is needed.\n'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -c core.hooksPath=/dev/null commit -m 'Import verified Satipo baseline assets'
+          # A concurrent branch update fails safely; never force or rewrite it.
+          git push origin HEAD:main
