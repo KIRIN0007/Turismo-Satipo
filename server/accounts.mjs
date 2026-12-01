@@ -12,7 +12,9 @@ const json=(body,status=200,cookies=[])=>{const headers=new Headers({'Content-Ty
 const publicKey=e=>e.SUPABASE_PUBLISHABLE_KEY||e.SUPABASE_ANON_KEY;
 const secretKey=e=>e.SUPABASE_SECRET_KEY||e.SUPABASE_SERVICE_ROLE_KEY;
 const modernKey=key=>/^sb_(?:publishable|secret)_/.test(key);
-const configured=e=>Boolean(e.SUPABASE_URL&&publicKey(e)&&secretKey(e));
+const configured=e=>Boolean(e.SUPABASE_URL&&publicKey(e));
+const serviceConfigured=e=>Boolean(e.SUPABASE_URL&&secretKey(e));
+function requireService(env){if(!serviceConfigured(env))throw new APIError(503,'Tu cuenta está disponible. Guardar mascotas y recuerdos privados está pendiente de configuración en el servidor.');}
 const normalize=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function cookieOptions(request,env){return `Path=/; HttpOnly; SameSite=Lax${new URL(request.url).protocol==='https:'||env.NODE_ENV==='production'?'; Secure':''}`;}
 function clearCookie(request,env){return `${COOKIE}=; Max-Age=0; ${cookieOptions(request,env)}`;}
@@ -42,6 +44,7 @@ function limit(request){
  attempts.set(ip,value&&now-value.at<600000?{at:value.at,count:value.count+1}:{at:now,count:1});
 }
 async function call(env,path,{method='GET',body,service=false,token,headers={}}={}){
+ if(service)requireService(env);
  const key=service?secretKey(env):publicKey(env),bearer=token||(!modernKey(key)?key:null);
  const requestHeaders=new Headers({...(body instanceof Uint8Array?{}:{'Content-Type':'application/json'}),...headers});
  requestHeaders.set('apikey',key);requestHeaders.delete('Authorization');
@@ -68,10 +71,11 @@ async function authenticate(request,env){
  return {user:null,cookies:[clearCookie(request,env)]};
 }
 function publicUser(user){return {id:user.id,email:user.email||''};}
-async function profileFor(env,user){
- const response=await call(env,'/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,display_name,pet_id,pet_name,theme,voice,is_premium&limit=1',{service:true});
+async function profileFor(env,user,token){
+ if(!token||modernKey(token))throw new APIError(401,'Inicia sesión para consultar tu perfil.');
+ const response=await call(env,'/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,display_name,pet_id,pet_name,theme,voice,is_premium&limit=1',{token});
  if(!response.ok)throw new APIError(503,'No pudimos consultar tu perfil.');
- const rows=await getJSON(response);if(!rows?.[0])throw new APIError(503,'Tu perfil aún se está preparando. Intenta de nuevo en un momento.');
+ const rows=await getJSON(response);if(!rows?.[0]||rows[0].id!==user.id)throw new APIError(503,'Tu perfil aún se está preparando. Intenta de nuevo en un momento.');
  return rows[0];
 }
 function cleanText(value,max,field){if(typeof value!=='string'||value.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value))throw new APIError(400,`${field} no es válido.`);return value.trim();}
@@ -82,7 +86,7 @@ function credentials(body){
 }
 async function authResponse(session,request,env,status=200){
  const user=await userForToken(env,session?.access_token);if(!user)throw new APIError(401,'La sesión no pudo validarse.');
- return json({configured:true,user:publicUser(user),profile:await profileFor(env,user)},status,[sessionCookie(session,request,env)]);
+ return json({configured:true,serviceConfigured:serviceConfigured(env),user:publicUser(user),profile:await profileFor(env,user,session.access_token)},status,[sessionCookie(session,request,env)]);
 }
 function validateProfile(body){
  if(Object.keys(body).some(key=>!['petId','petName','theme','voice'].includes(key)))throw new APIError(400,'Hay opciones de perfil no permitidas.');
@@ -129,6 +133,7 @@ async function memoryList(env,user){
 }
 async function createMemory(body,env,user,profile){
  if(!profile.is_premium)throw new APIError(403,'La cámara y los recuerdos en tu cuenta están disponibles con Premium.');
+ requireService(env);
  if(typeof body.image!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.image))throw new APIError(400,'La fotografía debe ser una imagen JPEG.');
  const image=Buffer.from(body.image.split(',')[1],'base64');
  if(image.length>MAX_IMAGE)throw new APIError(413,'Reduce la fotografía a un máximo de 2 MB.');
@@ -167,7 +172,7 @@ export async function accountAPI(request,env={}){
    const redirect=(env.PUBLIC_URL||url.origin).replace(/\/$/,'')+'/';
    const response=await call(env,'/auth/v1/signup?redirect_to='+encodeURIComponent(redirect),{method:'POST',body:{...credentialsBody,data:{display_name:displayName}}});
    if(!response.ok)throw new APIError(response.status===429?429:400,response.status===429?'Espera unos minutos antes de solicitar otro correo.':'No pudimos completar el registro. Comprueba los datos o intenta iniciar sesión.');
-   const session=await getJSON(response);if(!session?.access_token)return json({configured:true,confirmationRequired:true,message:'Revisa tu correo para confirmar la cuenta. Si ya tenías una cuenta, inicia sesión.'},202);
+   const session=await getJSON(response);if(!session?.access_token)return json({configured:true,serviceConfigured:serviceConfigured(env),confirmationRequired:true,message:'Revisa tu correo para confirmar la cuenta. Si ya tenías una cuenta, inicia sesión.'},202);
    return await authResponse(session,request,env,201);
   }
   if(path==='/api/account/signin'&&method==='POST'){
@@ -181,17 +186,17 @@ export async function accountAPI(request,env={}){
    return await authResponse({access_token:body.accessToken,refresh_token:body.refreshToken},request,env);
   }
   const auth=await authenticate(request,env);cookies.push(...auth.cookies);
-  if(!auth.user){if(path==='/api/account'&&method==='GET')return json({configured:true,user:null,profile:null},200,cookies);throw new APIError(401,'Inicia sesión para continuar.');}
+  if(!auth.user){if(path==='/api/account'&&method==='GET')return json({configured:true,serviceConfigured:serviceConfigured(env),user:null,profile:null},200,cookies);throw new APIError(401,'Inicia sesión para continuar.');}
   const user=auth.user;
-  if(path==='/api/account'&&method==='GET')return json({configured:true,user:publicUser(user),profile:await profileFor(env,user)},200,cookies);
+  if(path==='/api/account'&&method==='GET')return json({configured:true,serviceConfigured:serviceConfigured(env),user:publicUser(user),profile:await profileFor(env,user,auth.token)},200,cookies);
   if(path==='/api/account/profile'&&method==='PATCH'){
    const changes=validateProfile(await bodyJSON(request));
    const response=await call(env,'/rest/v1/rpc/update_tourism_profile',{method:'POST',service:true,body:{p_user_id:user.id,p_changes:changes}});
    if(!response.ok){const error=await getJSON(response);throw new APIError(['42501','PT403'].includes(error?.code)?403:400,['42501','PT403'].includes(error?.code)?'El plan básico conserva la primera mascota. Los cambios de mascota, nombre, colores y voz requieren Premium.':'No se pudo guardar la configuración. Revisa las opciones.');}
-   const profile=await getJSON(response);return json({profile:Array.isArray(profile)?profile[0]:profile},200,cookies);
+   const profile=await getJSON(response);return json({configured:true,serviceConfigured:serviceConfigured(env),profile:Array.isArray(profile)?profile[0]:profile},200,cookies);
   }
   if(path==='/api/memories'&&method==='GET')return json({memories:await memoryList(env,user)},200,cookies);
-  if(path==='/api/memories'&&method==='POST')return json({memory:await createMemory(await bodyJSON(request),env,user,await profileFor(env,user))},201,cookies);
+  if(path==='/api/memories'&&method==='POST')return json({memory:await createMemory(await bodyJSON(request),env,user,await profileFor(env,user,auth.token))},201,cookies);
   if((path==='/api/memories'||/^\/api\/memories\/[^/]+$/.test(path))&&method==='DELETE'){
    const id=path==='/api/memories'?url.searchParams.get('id'):path.split('/').at(-1);
    if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id||''))throw new APIError(400,'El recuerdo no es válido.');

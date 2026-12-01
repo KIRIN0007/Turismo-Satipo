@@ -56,10 +56,12 @@ En una base existente con cuatro mascotas, aplica [db/migrations/20261201_add_ca
 | `GEMINI_API_KEY` | Clave privada de Gemini para preguntas que requieren generación. |
 | `GEMINI_MODEL` | Modelo habilitado en la cuenta; predeterminado `gemini-3.5-flash-lite`. |
 | `SUPABASE_URL` | Dirección del proyecto dedicado de Supabase. |
-| `SUPABASE_PUBLISHABLE_KEY` | Clave moderna `sb_publishable_…` usada por el servidor para Supabase Auth. |
+| `SUPABASE_PUBLISHABLE_KEY` | Clave moderna `sb_publishable_…` usada por el servidor para Auth y la lectura del propio perfil con RLS. |
 | `SUPABASE_SECRET_KEY` | Clave moderna privilegiada `sb_secret_…`, exclusivamente en el servidor. Nunca va en archivos públicos. |
 | `SUPABASE_ANON_KEY` | Compatibilidad legacy cuando falta `SUPABASE_PUBLISHABLE_KEY`. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Compatibilidad legacy cuando falta `SUPABASE_SECRET_KEY`; exclusivamente en el servidor. |
+
+El registro y el inicio de sesión requieren la URL y la clave pública. La consulta del perfil utiliza la sesión del usuario y RLS. La clave privada adicional habilita los cambios de mascota/preferencias y las operaciones de fotografías privadas; su ausencia se indica en la interfaz y no bloquea el acceso a la cuenta. La confirmación por correo de Supabase se conserva.
 | `PUBLIC_URL` | Origen de la web, utilizado para el enlace de confirmación del correo. |
 
 El modelo predeterminado `gemini-3.5-flash-lite` corresponde al código estable de la [documentación oficial de Google](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite), verificada el 1 de diciembre de 2026. `GEMINI_MODEL` permite seleccionar otro modelo habilitado en la cuenta.

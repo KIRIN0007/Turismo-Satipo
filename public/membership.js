@@ -66,7 +66,7 @@
     $('#petConfirmAck').checked=false;
     $('#petGrid').innerHTML=(window.TurismoPets?.catalog || []).map(p=>`<button type="button" class="pet-choice ${current===p.id?'selected':''}" data-pet="${p.id}" aria-pressed="${current===p.id}">${petMarkup(p.id)}<b>${esc(p.name)}</b><span>${esc(p.label)}</span></button>`).join('');
     $('#petSave').textContent=current?'Cambiar de mascota':'Confirmar mi primera mascota';
-    $('#petSave').disabled=!selectedPet || (!current && !isPremium());
+    $('#petSave').disabled=state.serviceConfigured===false || !selectedPet || (!current && !isPremium());
     if(current) $('#lockedPet').innerHTML=`<div class="chosen-pet">${petMarkup(current)}<div><span class="tier-label">TU MASCOTA</span><h3>${esc(state.profile.pet_name)}</h3><p>La primera elección se conserva en el plan básico. Con Premium podrás cambiarla cuando quieras.</p><button class="journey-button" data-premium>Conocer Premium</button></div></div>`;
   }
   function availableVoices() {
@@ -89,12 +89,15 @@
   function renderAccount() {
     $('#authPanel').hidden=!!state.user; $('#memberPanel').hidden=!state.user;
     $('#accountHeading').textContent=state.user?'Mi rincón de Satipo':'Tu aventura empieza aquí';
-    $('#serviceNotice').hidden=state.configured!==false;
+    const pendingServices=!!state.user && state.serviceConfigured===false;
+    $('#serviceNotice').hidden=state.configured!==false && !pendingServices;
+    $('#serviceNotice').textContent=pendingServices?'Tu sesión está activa. La personalización de tu cuenta y los recuerdos privados están pendientes de activación.':'El servicio de cuentas está pendiente de conexión. Puedes seguir explorando la guía.';
     $('#authSubmit').disabled=state.configured===false;
-    if(!state.user) { switchAuth('signup'); return; }
+    if(!state.user) { switchAuth($('#authForm').dataset.mode || 'signup'); return; }
     $('#memberEmail').textContent=state.user.email || '';
     $('#memberPlan').textContent=isPremium()?'Premium':'Básico';
     petPicker(); $('#premiumSettings').hidden=!isPremium();
+    $('#preferencesForm button[type="submit"]').disabled=state.serviceConfigured===false;
     if(isPremium()) {
       $('#petName').value=state.profile.pet_name||'';
       $('#themePicker').innerHTML=themes.map(t=>`<label class="theme-choice"><input type="radio" name="theme" value="${t.id}" ${state.profile.theme===t.id?'checked':''}><span style="--swatch:${t.color}"></span>${t.name}</label>`).join('');
@@ -122,7 +125,7 @@
     if(pet) {
       selectedPet=pet.dataset.pet;
       document.querySelectorAll('button[data-pet]').forEach(b=>{b.classList.toggle('selected',b===pet);b.setAttribute('aria-pressed',String(b===pet));});
-      $('#petSave').disabled=!state.profile?.pet_id && !isPremium() && !$('#petConfirmAck').checked;
+      $('#petSave').disabled=state.serviceConfigured===false || (!state.profile?.pet_id && !isPremium() && !$('#petConfirmAck').checked);
     }
     const play=e.target.closest('[data-pet-motion]');
     if(play) {
@@ -159,7 +162,7 @@
     } catch(error) { notify(error.message); }
     finally { button.disabled=state.configured===false; }
   };
-  $('#petConfirmAck').onchange=()=>$('#petSave').disabled=!selectedPet || (!state.profile?.pet_id && !isPremium() && !$('#petConfirmAck').checked);
+  $('#petConfirmAck').onchange=()=>$('#petSave').disabled=state.serviceConfigured===false || !selectedPet || (!state.profile?.pet_id && !isPremium() && !$('#petConfirmAck').checked);
   $('#petSave').onclick=async()=>{
     if(!selectedPet)return; $('#petSave').disabled=true;notify('Guardando tu compañera de viaje…');
     try { await api('/api/account/profile',{method:'PATCH',body:JSON.stringify({petId:selectedPet})});await refresh();renderAccount();notify('Tu mascota está guardada en tu cuenta.'); }

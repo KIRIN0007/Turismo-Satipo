@@ -7,6 +7,7 @@ afterEach(()=>{globalThis.fetch=originalFetch});
 const uid='6f7f6202-322e-4f42-97ed-19a481bb2f65',other='9e23a31b-e90e-462a-8aa8-9516032fe273',mid='a64272c9-6e9b-4db6-ae37-94c1ef996b6a';
 const env={SUPABASE_URL:'https://test.supabase.co',SUPABASE_ANON_KEY:'test-anon',SUPABASE_SERVICE_ROLE_KEY:'test-private',PUBLIC_URL:'https://turismo.example',SATIPO_GEOFENCE:()=>({configured:true,inside:true,district:'Satipo'})};
 const modernEnv={SUPABASE_URL:env.SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture_only',SUPABASE_SECRET_KEY:'sb_secret_fixture_only',PUBLIC_URL:env.PUBLIC_URL,SATIPO_GEOFENCE:env.SATIPO_GEOFENCE};
+const authOnlyEnv={...modernEnv,SUPABASE_SECRET_KEY:undefined};
 const stored=(a='good',r='refresh')=>'ts_session='+Buffer.from(JSON.stringify({a,r})).toString('base64url');
 let visitor=0;
 function request(path='/api/account',method='GET',body,options={}){
@@ -18,14 +19,19 @@ function harness(options={}){
  globalThis.fetch=async(raw,init={})=>{
   const url=new URL(raw),path=url.pathname,method=init.method||'GET',headers=new Headers(init.headers),body=init.body instanceof Uint8Array?init.body:init.body?JSON.parse(init.body):null;
   calls.push({url,path,method,headers,body});
-  if(path==='/auth/v1/user')return ['Bearer good','Bearer fresh'].includes(headers.get('authorization'))?Response.json({id:uid,email:'ana@example.com'}):Response.json({error:'Invalid token'},{status:401});
+  if(path==='/auth/v1/user')return !options.invalidUser&&['Bearer good','Bearer fresh'].includes(headers.get('authorization'))?Response.json({id:uid,email:'ana@example.com'}):Response.json({error:'Invalid token'},{status:401});
   if(path==='/auth/v1/signup')return Response.json(options.confirmation?{user:{id:uid}}:{access_token:'good',refresh_token:'refresh'});
   if(path==='/auth/v1/token'){
    if(options.badPassword)return Response.json({error:'bad login'},{status:400});
    return Response.json({access_token:url.searchParams.get('grant_type')==='refresh_token'?'fresh':'good',refresh_token:'rotated'});
   }
   if(path==='/auth/v1/logout')return new Response(null,{status:204});
-  if(path==='/rest/v1/profiles')return Response.json([profile]);
+  if(path==='/rest/v1/profiles'){
+   assert.equal(method,'GET');assert.ok(['test-anon','sb_publishable_fixture_only'].includes(headers.get('apikey')));assert.ok(['Bearer good','Bearer fresh'].includes(headers.get('authorization')));
+   // Simulate the owner-only SELECT policy; a JWT and its matching id filter
+   // are both required, even when a privileged server key is configured.
+   return Response.json(url.searchParams.get('id')==='eq.'+uid&&profile.id===uid?[profile]:[]);
+  }
   if(path==='/rest/v1/rpc/update_tourism_profile'){
    assert.equal(headers.get('apikey'),options.secretKey||'test-private');assert.equal(body.p_user_id,uid);
    const changes=body.p_changes;
@@ -56,6 +62,37 @@ test('unconfigured accounts explicitly report disabled signup',async()=>{
  const data=await(await accountAPI(request(),{})).json();assert.deepEqual(data,{configured:false,user:null,profile:null});
  assert.equal((await accountAPI(request('/api/account/signup','POST',{email:'a@b.co',password:'password1'}),{})).status,503);
 });
+test('public Auth configuration remains usable when private services are not configured',async()=>{
+ const h=harness();const response=await accountAPI(request('/api/account','GET',undefined,{headers:{Cookie:''}}),authOnlyEnv);assert.deepEqual(await response.json(),{configured:true,serviceConfigured:false,user:null,profile:null});assert.equal(h.calls.length,0);
+ for(const partial of [{SUPABASE_URL:env.SUPABASE_URL},{SUPABASE_PUBLISHABLE_KEY:modernEnv.SUPABASE_PUBLISHABLE_KEY}])assert.deepEqual(await(await accountAPI(request(),partial)).json(),{configured:false,user:null,profile:null});
+});
+test('signin signup and confirmation read the owner profile with the validated user token without a server key',async()=>{
+ for(const action of ['signin','signup','confirm']){
+  const h=harness(),body=action==='confirm'?{accessToken:'good',refreshToken:'refresh'}:{email:'ana@example.com',password:'password1',displayName:'Ana'};
+  const response=await accountAPI(request('/api/account/'+action,'POST',body),authOnlyEnv),data=await response.json();assert.equal(response.status,action==='signup'?201:200);assert.equal(data.configured,true);assert.equal(data.serviceConfigured,false);assert.equal(data.user.id,uid);assert.equal(data.profile.id,uid);assert.equal(data.profile.is_premium,false);assert.match(response.headers.get('set-cookie'),/HttpOnly/);
+  const validation=h.calls.findIndex(c=>c.path==='/auth/v1/user'),profile=h.calls.findIndex(c=>c.path==='/rest/v1/profiles');assert.ok(validation>=0&&profile>validation);assert.equal(h.calls[profile].headers.get('apikey'),modernEnv.SUPABASE_PUBLISHABLE_KEY);assert.equal(h.calls[profile].headers.get('authorization'),'Bearer good');assert.equal(h.calls[profile].url.searchParams.get('id'),'eq.'+uid);assert.ok(!h.calls.some(c=>c.path.includes('/rpc/')||c.path.startsWith('/storage/')));
+ }
+});
+test('a public-key-only session revalidates JWTs and filters profile reads by the validated owner',async()=>{
+ const h=harness();for(let i=0;i<2;i++){const response=await accountAPI(request('/api/account?id='+other),authOnlyEnv),data=await response.json();assert.equal(response.status,200);assert.equal(data.profile.id,uid);assert.equal(data.serviceConfigured,false);}
+ assert.equal(h.calls.filter(c=>c.path==='/auth/v1/user').length,2);assert.ok(h.calls.filter(c=>c.path==='/rest/v1/profiles').every(c=>c.url.searchParams.get('id')==='eq.'+uid&&c.headers.get('authorization')==='Bearer good'));
+ const invalid=harness({invalidUser:true});const denied=await accountAPI(request('/api/account/signin','POST',{email:'ana@example.com',password:'password1'}),authOnlyEnv);assert.equal(denied.status,401);assert.equal(denied.headers.get('set-cookie'),null);assert.ok(!invalid.calls.some(c=>c.path==='/rest/v1/profiles'));
+});
+test('a refreshed public-key-only session uses the renewed JWT for its owner profile',async()=>{
+ const h=harness();const response=await accountAPI(request('/api/account','GET',undefined,{headers:{Cookie:stored('expired')}}),authOnlyEnv),data=await response.json();assert.equal(response.status,200);assert.equal(data.serviceConfigured,false);assert.equal(data.profile.id,uid);assert.equal(h.calls.find(c=>c.path==='/rest/v1/profiles').headers.get('authorization'),'Bearer fresh');
+});
+test('private profile writes and memory operations fail before any privileged request when the server key is missing',async()=>{
+ const h=harness({profile:{is_premium:true}});
+ for(const [path,method,body] of [['/api/account/profile','PATCH',{petId:'capybara'}],['/api/memories','GET',undefined],['/api/memories','POST',photo],['/api/memories/'+mid,'DELETE',undefined]]){
+  const response=await accountAPI(request(path,method,body),authOnlyEnv);assert.equal(response.status,503);assert.match((await response.json()).error,/pendiente de configuración/);
+ }
+ assert.ok(h.calls.every(c=>c.path==='/auth/v1/user'||c.path==='/rest/v1/profiles'));assert.ok(h.calls.filter(c=>c.path==='/rest/v1/profiles').every(c=>c.method==='GET'&&c.headers.get('apikey')===modernEnv.SUPABASE_PUBLISHABLE_KEY));assert.equal(h.objects.length,0);assert.equal(h.rows.length,0);assert.equal(h.profile.pet_id,null);
+});
+test('a missing server key does not allow a browser to forge Premium or another owner profile',async()=>{
+ const h=harness();assert.equal((await accountAPI(request('/api/account/profile','PATCH',{is_premium:true}),authOnlyEnv)).status,400);assert.equal((await accountAPI(request('/api/memories','POST',{...photo,is_premium:true}),authOnlyEnv)).status,403);assert.equal(h.profile.is_premium,false);assert.ok(!h.calls.some(c=>c.path.includes('/rpc/')||c.path.startsWith('/storage/')));
+ const forged=await accountAPI(request('/api/account','GET',undefined,{headers:{Cookie:stored('forged','')}}),authOnlyEnv);assert.equal((await forged.json()).user,null);assert.match(forged.headers.get('set-cookie'),/Max-Age=0/);
+ const foreign=harness({profile:{id:other,is_premium:true}});const response=await accountAPI(request(),authOnlyEnv);assert.equal(response.status,503);assert.ok(!(await response.text()).includes(other));assert.ok(!foreign.calls.some(c=>c.path.includes('/rpc/')));
+});
 test('payment options show ten soles, a card demo and manual Yape while Plin remains pending',async()=>{
  const h=harness();const response=await accountAPI(request('/api/payments/options'),{}),data=await response.json();assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');assert.equal(data.configured,false);assert.equal(data.price,10);assert.equal(data.currency,'PEN');assert.equal(data.status,'pending');
  assert.deepEqual(data.usdEstimate,{amount:2.89,rate:3.465,asOf:'2026-11-27',source:'https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/PD04640PD/html'});assert.equal(data.usdEstimate.amount,Math.round(data.price/data.usdEstimate.rate*100)/100);
@@ -85,7 +122,7 @@ test('modern signup uses only the publishable apikey and exposes no configured k
 test('modern keys take precedence and GetUser keeps the separate user bearer token',async()=>{
  const h=harness();const response=await accountAPI(request(),{...env,...modernEnv}),text=await response.text();assert.equal(response.status,200);assert.equal(JSON.parse(text).user.id,uid);
  const userCall=h.calls.find(c=>c.path==='/auth/v1/user'),profileCall=h.calls.find(c=>c.path==='/rest/v1/profiles');
- assert.equal(userCall.headers.get('apikey'),modernEnv.SUPABASE_PUBLISHABLE_KEY);assert.equal(userCall.headers.get('authorization'),'Bearer good');assert.equal(profileCall.headers.get('apikey'),modernEnv.SUPABASE_SECRET_KEY);assert.equal(profileCall.headers.get('authorization'),null);
+ assert.equal(userCall.headers.get('apikey'),modernEnv.SUPABASE_PUBLISHABLE_KEY);assert.equal(userCall.headers.get('authorization'),'Bearer good');assert.equal(profileCall.headers.get('apikey'),modernEnv.SUPABASE_PUBLISHABLE_KEY);assert.equal(profileCall.headers.get('authorization'),'Bearer good');assert.equal(JSON.parse(text).serviceConfigured,true);
  for(const key of [modernEnv.SUPABASE_PUBLISHABLE_KEY,modernEnv.SUPABASE_SECRET_KEY,env.SUPABASE_ANON_KEY,env.SUPABASE_SERVICE_ROLE_KEY])assert.ok(!text.includes(key));
 });
 test('modern privileged profile RPC and storage operations never send API keys as bearer tokens',async()=>{
@@ -93,7 +130,7 @@ test('modern privileged profile RPC and storage operations never send API keys a
  assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petId:'toucan',theme:'rosa'}),modernEnv)).status,200);
  const created=await accountAPI(request('/api/memories','POST',photo),modernEnv);assert.equal(created.status,201);const memory=(await created.json()).memory;
  assert.equal((await accountAPI(request('/api/memories'),modernEnv)).status,200);assert.equal((await accountAPI(request('/api/memories/'+memory.id,'DELETE'),modernEnv)).status,200);
- const privileged=h.calls.filter(c=>c.path.startsWith('/rest/v1/')||c.path.startsWith('/storage/v1/'));assert.ok(privileged.some(c=>c.path.includes('/rpc/')));assert.ok(privileged.some(c=>c.path.includes('/object/sign/')));assert.ok(privileged.some(c=>c.method==='DELETE'));
+ const privileged=h.calls.filter(c=>(c.path.startsWith('/rest/v1/')&&c.path!=='/rest/v1/profiles')||c.path.startsWith('/storage/v1/'));assert.ok(privileged.some(c=>c.path.includes('/rpc/')));assert.ok(privileged.some(c=>c.path.includes('/object/sign/')));assert.ok(privileged.some(c=>c.method==='DELETE'));
  for(const call of privileged){assert.equal(call.headers.get('apikey'),modernEnv.SUPABASE_SECRET_KEY);assert.equal(call.headers.get('authorization'),null);}
  for(const call of h.calls.filter(c=>c.path==='/auth/v1/user')){assert.equal(call.headers.get('apikey'),modernEnv.SUPABASE_PUBLISHABLE_KEY);assert.equal(call.headers.get('authorization'),'Bearer good');}
 });
@@ -103,7 +140,8 @@ test('modern refresh sends an apikey without bearer and validates the renewed us
 });
 test('legacy key fallback retains bearer compatibility for Auth and service access',async()=>{
  const h=harness({confirmation:true});assert.equal((await accountAPI(request('/api/account/signup','POST',{email:'ana@example.com',password:'password1'}),env)).status,202);assert.equal(h.calls[0].headers.get('authorization'),'Bearer test-anon');
- assert.equal((await accountAPI(request(),env)).status,200);const privileged=h.calls.find(c=>c.path==='/rest/v1/profiles');assert.equal(privileged.headers.get('apikey'),env.SUPABASE_SERVICE_ROLE_KEY);assert.equal(privileged.headers.get('authorization'),'Bearer test-private');
+ assert.equal((await accountAPI(request(),env)).status,200);const profile=h.calls.find(c=>c.path==='/rest/v1/profiles');assert.equal(profile.headers.get('apikey'),env.SUPABASE_ANON_KEY);assert.equal(profile.headers.get('authorization'),'Bearer good');
+ assert.equal((await accountAPI(request('/api/account/profile','PATCH',{petId:'squirrel'}),env)).status,200);const privileged=h.calls.find(c=>c.path.includes('/rpc/'));assert.equal(privileged.headers.get('apikey'),env.SUPABASE_SERVICE_ROLE_KEY);assert.equal(privileged.headers.get('authorization'),'Bearer test-private');
 });
 test('an API key supplied as a confirmation token is never used as a bearer session',async()=>{
  for(const token of [modernEnv.SUPABASE_PUBLISHABLE_KEY,modernEnv.SUPABASE_SECRET_KEY]){
