@@ -50,10 +50,18 @@
     const signup=mode==='signup'; $('#authForm').dataset.mode=mode;
     $('#displayNameField').hidden=!signup; $('#displayName').required=signup;
     $('#authPassword').autocomplete=signup?'new-password':'current-password';
+    setPasswordVisible(false);
     $('#authSubmit').textContent=signup?'Crear mi cuenta':'Iniciar sesión';
     $('#authHint').textContent=signup?'Después de confirmar tu correo podrás elegir tu primera mascota.':'Recupera tu mascota y tus preferencias desde cualquier dispositivo.';
     document.querySelectorAll('[data-auth-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.authMode===mode)));
     notify('');
+  }
+  function setPasswordVisible(visible) {
+    $('#authPassword').type=visible?'text':'password';
+    const label=visible?'Ocultar contraseña':'Mostrar contraseña';
+    $('#togglePassword').setAttribute('aria-pressed',String(visible));
+    $('#togglePassword').setAttribute('aria-label',label);
+    $('#togglePassword').title=label;
   }
   function petPicker() {
     const current=state.profile?.pet_id;
@@ -147,12 +155,14 @@
     }
   });
   $('#accountOpen').onclick=openAccount;
+  $('#togglePassword').onclick=()=>setPasswordVisible($('#authPassword').type==='password');
+  modal.addEventListener('close',()=>setPasswordVisible(false));
   $('#closeAccount').onclick=()=>modal.close(); $('#closePremium').onclick=()=>premiumModal.close();
   premiumModal.addEventListener('close',()=>window.TurismoPayments?.reset());
   modal.addEventListener('click',e=>{if(e.target===modal) {const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();}});
   document.querySelectorAll('[data-auth-mode]').forEach(b=>b.onclick=()=>switchAuth(b.dataset.authMode));
   $('#authForm').onsubmit=async e=>{
-    e.preventDefault(); const button=$('#authSubmit');button.disabled=true;notify('Conectando tu cuenta…');
+    e.preventDefault(); setPasswordVisible(false); const button=$('#authSubmit');button.disabled=true;notify('Conectando tu cuenta…');
     try {
       const mode=e.target.dataset.mode;
       const result=await api('/api/account/'+(mode==='signup'?'signup':'signin'),{method:'POST',body:JSON.stringify({email:$('#authEmail').value.trim(),password:$('#authPassword').value,displayName:$('#displayName').value.trim()})});
