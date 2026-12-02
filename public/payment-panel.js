@@ -21,10 +21,10 @@ export function simulateCardDemo(values={}){
  return {status:'insufficient-funds',message:DEMO_CARD_RESULT};
 }
 
-let selectedMethod='card',currentOptions={},bound=false;
+let selectedMethod='yape',currentOptions={},bound=false;
 const element=id=>typeof document==='undefined'?null:document.getElementById(id);
 function selectMethod(method,{focus=false}={}){
- const panel=element('premiumPaymentPanel');if(!panel||!['card','yape','plin'].includes(method))return false;
+ const panel=element('premiumPaymentPanel');if(!panel||!['card','yape'].includes(method))return false;
  selectedMethod=method;
  panel.querySelectorAll('[data-payment]').forEach(button=>{
   const active=button.dataset.payment===method;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;if(active&&focus)button.focus();
@@ -44,7 +44,7 @@ export function render(options={}){
 }
 
 export function reset(){
- selectedMethod='card';const form=element('paymentDemoForm');if(form)form.reset();
+ selectedMethod='yape';const form=element('paymentDemoForm');if(form)form.reset();
  const result=element('paymentDemoResult');if(result){result.textContent='';result.hidden=true;result.removeAttribute('data-result');}
  const copyStatus=element('paymentCopyStatus');if(copyStatus)copyStatus.textContent='';
  return render(currentOptions);

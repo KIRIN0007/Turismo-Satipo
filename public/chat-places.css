@@ -1,0 +1,17 @@
+#messages .chat-place-results{display:grid;gap:8px;margin:6px 0 15px;padding:0;white-space:normal;color:var(--trip-ink,#174f43)}
+#messages .chat-place-results-title{margin:0;font:900 14px/1.3 Nunito,Arial,sans-serif}
+#messages .chat-place-intro,#messages .chat-place-help{padding:0;margin:0;background:none;border:0;box-shadow:none;font:600 11px/1.5 Nunito,Arial,sans-serif;color:var(--muted,#627367)}
+#messages .chat-place-card{display:grid;gap:6px;padding:12px;border:1px solid #bdd0bf;border-radius:16px;background:var(--trip-paper,#fffdf5);box-shadow:0 4px 10px #173e3210}
+#messages .chat-place-card h4{margin:0;font:800 17px/1.15 'Baloo 2',Nunito,Arial,sans-serif;color:var(--trip-ink,#174f43)}
+#messages .chat-place-route{font:800 10px/1.4 Nunito,Arial,sans-serif;color:var(--muted,#627367)}
+#messages .chat-place-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:3px}
+#messages .chat-place-action{display:block;min-width:0;margin:0;padding:9px 7px;border:1px solid var(--trip-main,#146b50);border-radius:12px;background:var(--trip-soft,#e3eedf);color:var(--trip-ink,#174f43);font:900 11px/1.25 Nunito,Arial,sans-serif;cursor:pointer;white-space:normal}
+#messages .chat-place-action[data-place-action=open]{grid-column:1/-1;background:transparent;padding:6px}
+#messages .chat-place-action[data-place-action=route]{background:var(--trip-main,#146b50);color:#fffdf5}
+#messages .chat-place-action:disabled{opacity:.55;cursor:wait}
+#messages .chat-place-action:hover:not(:disabled){filter:brightness(1.07)}
+#messages .chat-place-action:focus-visible,#messages .chat-place-fallback:focus-visible{outline:3px solid var(--trip-main,#146b50);outline-offset:2px}
+#messages .chat-place-status{font:700 11px/1.5 Nunito,Arial,sans-serif;color:var(--trip-ink,#174f43)}
+#messages .chat-place-status:empty{display:none}
+#messages .chat-place-fallback{font:900 12px/1.5 Nunito,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;color:var(--trip-ink,#174f43)}
+#messages .chat-place-fallback[hidden]{display:none}

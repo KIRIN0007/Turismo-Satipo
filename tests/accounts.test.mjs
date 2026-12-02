@@ -156,15 +156,15 @@ test('prebundled Edge geography is used directly and invalid injected data fails
  const geography={type:'FeatureCollection',features:[{properties:{district:'Distrito de prueba'},geometry:{type:'Polygon',coordinates:[[[0,0],[5,0],[5,5],[0,5],[0,0]]]}}]};
  assert.deepEqual(await locateDistrict(2,2,{SATIPO_GEOGRAPHY:geography}),{configured:true,inside:true,district:'Distrito de prueba'});assert.deepEqual(await locateDistrict(10,10,{SATIPO_GEOGRAPHY:geography}),{configured:true,inside:false});assert.deepEqual(await locateDistrict(2,2,{SATIPO_GEOGRAPHY:{}}),{configured:false,inside:false});
 });
-test('payment options show ten soles, a card demo and manual Yape while Plin remains pending',async()=>{
+test('payment options show ten soles, a card demo and manual Yape without Plin',async()=>{
  const h=harness();const response=await accountAPI(request('/api/payments/options'),{}),data=await response.json();assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');assert.equal(data.configured,false);assert.equal(data.price,10);assert.equal(data.currency,'PEN');assert.equal(data.status,'pending');
  assert.deepEqual(data.usdEstimate,{amount:2.89,rate:3.465,asOf:'2026-11-27',source:'https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/PD04640PD/html'});assert.equal(data.usdEstimate.amount,Math.round(data.price/data.usdEstimate.rate*100)/100);
- assert.deepEqual(data.methods,[{id:'card',name:'Tarjeta',mode:'demo',available:true},{id:'yape',name:'Yape',mode:'manual',number:'995451667',available:true},{id:'plin',name:'Plin',mode:'pending',available:false}]);assert.match(data.message,/verificación manual/);assert.match(data.message,/no activa Premium/);assert.equal(data.billingPeriod,undefined);assert.equal(h.calls.length,0);
+ assert.deepEqual(data.methods,[{id:'card',name:'Tarjeta',mode:'demo',available:true},{id:'yape',name:'Yape',mode:'manual',number:'995451667',available:true}]);assert.match(data.message,/verificación manual/);assert.match(data.message,/no activa Premium/);assert.equal(data.billingPeriod,undefined);assert.equal(h.calls.length,0);
 });
 test('selecting a payment or claiming it was paid cannot grant Premium or process a charge',async()=>{
  const h=harness();assert.equal((await accountAPI(request('/api/payments/options?method=yape&status=paid'),env)).status,200);assert.equal(h.profile.is_premium,false);assert.equal(h.calls.length,0);
  for(const body of [{is_premium:true},{paymentMethod:'yape',paymentStatus:'paid'}])assert.equal((await accountAPI(request('/api/account/profile','PATCH',body),env)).status,400);
- assert.equal((await accountAPI(request('/api/payments/options','POST',{method:'card',status:'paid'}),env)).status,404);assert.equal(h.profile.is_premium,false);assert.ok(!h.calls.some(c=>c.path.includes('/rpc/')||c.method!=='GET'));
+ assert.equal((await accountAPI(request('/api/payments/options','POST',{method:'card',status:'paid'}),env)).status,405);assert.equal(h.profile.is_premium,false);assert.ok(!h.calls.some(c=>c.path.includes('/rpc/')||c.method!=='GET'));
 });
 test('cross-origin and missing-origin mutations are rejected before provider access',async()=>{
  let called=false;globalThis.fetch=async()=>{called=true;throw Error()};

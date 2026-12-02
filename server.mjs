@@ -5,6 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assistantAPI} from './server/assistant.mjs';
 import {accountAPI} from './server/accounts.mjs';
+import {routesAPI} from './server/routes.mjs';
 const root=path.resolve(fileURLToPath(new URL('./public/',import.meta.url)));
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.pdf':'application/pdf','.json':'application/json'};
 const server=http.createServer(async(req,res)=>{
@@ -12,8 +13,13 @@ const server=http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/health'){res.writeHead(200,{'Content-Type':'application/json'});res.end('{"ok":true}');return}
-  if(/^\/api\/(account(?:\/|$)|memories(?:\/|$)|payments\/options$)/.test(url.pathname)){
-   const chunks=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>3*1024*1024){res.writeHead(413,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end('{"error":"La foto supera el tamaño permitido."}');return}chunks.push(chunk)}
+  if(url.pathname==='/api/routes'){
+   const chunks=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>2048){res.writeHead(413,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end('{"error":"La solicitud de ruta es demasiado grande."}');return;}chunks.push(chunk);}
+   const protocol=req.headers['x-forwarded-proto']==='https'?'https':'http',origin=protocol+'://'+req.headers.host,headers=new Headers({'Content-Type':'application/json'});for(const key of ['origin','sec-fetch-site'])if(req.headers[key])headers.set(key,String(req.headers[key]));headers.set('cf-connecting-ip',String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'visitor').split(',')[0].trim());
+   const response=await routesAPI(new Request(origin+'/api/routes',{method:req.method,headers,...(['GET','HEAD'].includes(req.method)?{}:{body:Buffer.concat(chunks)})}));res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));return;
+  }
+  if(/^\/api\/(account(?:\/|$)|memories(?:\/|$)|payments(?:\/|$))/.test(url.pathname)){
+   const chunks=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>(url.pathname.startsWith('/api/payments')?8192:3*1024*1024)){res.writeHead(413,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end('{"error":"La foto supera el tamaño permitido."}');return}chunks.push(chunk)}
    const protocol=req.headers['x-forwarded-proto']==='https'?'https':'http';const origin=protocol+'://'+req.headers.host;
    const headers=new Headers();for(const key of ['origin','cookie','content-type'])if(req.headers[key])headers.set(key,String(req.headers[key]));
    headers.set('cf-connecting-ip',String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'visitor').split(',')[0].trim());

@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {Buffer} from 'node:buffer';
 import {readFile} from 'node:fs/promises';
+import {handlePayments,PaymentError} from './payments.mjs';
 
 const PETS=['squirrel','gallito','toucan','coati','capybara'];
 const THEMES=['selva','lavanda','rosa','oceano','atardecer'];
@@ -66,7 +67,7 @@ async function delegatePrivate(env,auth,method,resource,body,id,cookies){
  const data=await getJSON(response);if(!data||Array.isArray(data)||typeof data!=='object')throw new APIError(503,'Los servicios privados no pudieron responder.');
  // The trusted Edge adapter runs accountAPI again. Forward its public JSON
  // contract, never its cookies, headers, environment, or additional fields.
- const allowed=['configured','serviceConfigured','profile','memories','memory','ok','error','retryable'];
+ const allowed=['configured','serviceConfigured','profile','memories','memory','ok','error','retryable','isAdmin','paymentRequests','paymentRequest','premiumActivated'];
  const payload=Object.fromEntries(Object.entries(data).filter(([key])=>allowed.includes(key)));
  if(!Object.keys(payload).length)throw new APIError(503,'Los servicios privados no pudieron responder.');
  return json(payload,response.status,cookies);
@@ -178,7 +179,7 @@ export async function accountAPI(request,env={}){
  try{
   if(!['GET','POST','PATCH','DELETE'].includes(method))throw new APIError(405,'Método no permitido.');
   if(method!=='GET')ensureOrigin(request);
-  if(path==='/api/payments/options'&&method==='GET')return json({configured:false,price:10,currency:'PEN',status:'pending',usdEstimate:{amount:2.89,rate:3.465,asOf:'2026-11-27',source:'https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/PD04640PD/html'},methods:[{id:'card',name:'Tarjeta',mode:'demo',available:true},{id:'yape',name:'Yape',mode:'manual',number:'995451667',available:true},{id:'plin',name:'Plin',mode:'pending',available:false}],message:'Pago por realizar. Yape requiere verificación manual; la tarjeta es una demostración y Plin está pendiente de configurar. Elegir un método no activa Premium.'});
+  if(path==='/api/payments/options'&&method==='GET')return json({configured:false,price:10,currency:'PEN',status:'pending',usdEstimate:{amount:2.89,rate:3.465,asOf:'2026-11-27',source:'https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/PD04640PD/html'},methods:[{id:'card',name:'Tarjeta',mode:'demo',available:true},{id:'yape',name:'Yape',mode:'manual',number:'995451667',available:true}],message:'Yape: registra tu operación para verificación manual. La aprobación del ingreso activa Premium. La tarjeta es una demostración sin cargos. Elegir un método no activa Premium.'});
   if(path==='/api/account/signout'&&method==='POST'){
    const stored=readSession(request);
    if(configured(env)&&stored?.a)await call(env,'/auth/v1/logout?scope=local',{method:'POST',token:stored.a}).catch(()=>{});
@@ -207,6 +208,18 @@ export async function accountAPI(request,env={}){
   if(!auth.user){if(path==='/api/account'&&method==='GET')return json({configured:true,serviceConfigured:serviceConfigured(env),user:null,profile:null},200,cookies);throw new APIError(401,'Inicia sesión para continuar.');}
   const user=auth.user;
   if(path==='/api/account'&&method==='GET')return json({configured:true,serviceConfigured:serviceConfigured(env),user:publicUser(user),profile:await profileFor(env,user,auth.token)},200,cookies);
+  if(path==='/api/payments'||path.startsWith('/api/payments/')){
+   const review=/^\/api\/payments\/([0-9a-f-]{36})\/review$/i.exec(path);
+   const resource=path==='/api/payments'&&['GET','POST'].includes(method)?'payments':path==='/api/payments/admin'&&method==='GET'?'payment-admin':review&&method==='POST'?'payment-review':null;
+   if(!resource)throw new APIError(405,'Esta acción de pagos no está disponible.');
+   const body=method==='POST'?await bodyJSON(request):undefined;
+   if(privateFunctionURL(env))return await delegatePrivate(env,auth,method,resource,body,review?.[1],cookies);
+   const result=await handlePayments({path,method,user,body,callService:async(name,args)=>{
+    const response=await call(env,'/rest/v1/rpc/'+name,{method:'POST',service:true,body:args}),data=await getJSON(response);
+    if(!response.ok){const status={'42501':403,'23505':409,'22023':400,'54000':429,'P0002':404}[data?.code]||503;throw new APIError(status,status===403?'Solo la administradora puede revisar pagos.':status===409?'Esta operación ya se utilizó para activar Premium.':status===429?'Ya tienes varias solicitudes pendientes. Espera su revisión.':status===404?'No encontramos ese registro.':status===400?'Revisa los datos. Tu cuenta puede tener Premium o el registro ya fue revisado.':'El registro de pagos no pudo responder.');}
+    return data;
+   }});return json(result.body,result.status,cookies);
+  }
   if(path==='/api/account/profile'&&method==='PATCH'){
    const changes=validateProfile(await bodyJSON(request));
    if(privateFunctionURL(env))return await delegatePrivate(env,auth,method,'profile',changes,undefined,cookies);
@@ -237,5 +250,5 @@ export async function accountAPI(request,env={}){
    return json({ok:true},200,cookies);
   }
   throw new APIError(404,'No encontrado.');
- }catch(error){return json({error:error instanceof APIError?error.message:'El servicio de cuentas no respondió. Inténtalo nuevamente.'},error instanceof APIError?error.status:503,cookies);}
+ }catch(error){const known=error instanceof APIError||error instanceof PaymentError;return json({error:known?error.message:'El servicio de cuentas no respondió. Inténtalo nuevamente.'},known?error.status:503,cookies);}
 }

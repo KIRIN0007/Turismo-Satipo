@@ -128,7 +128,7 @@ for (const language of ['es', 'en']) {
     const { normalized: answer } = await localAnswer(questions[language].payment, language);
     for (const method of [/tarjeta|card/, /yape/, /plin/]) assert.match(answer, method);
     assert.match(answer, /precio|price/);
-    assert.match(answer, /configur|pendient|pending/);
+    assert.match(answer, /verifica|review/);
     assert.match(answer, /no (se (realiza|hace|efectua|cobra)|realiza|cobra|hay cargo)|no charge|not charge|does not (charge|make a (real )?charge)/);
     assert.match(answer, /no activa|no se realiza[^.]*ni activacion|does not activate|doesn't activate|will not activate|does not make[^.]*or activate premium/);
     assert.doesNotMatch(answer, /tu premium (esta|ha sido) activad|your premium (is|has been) active/);
@@ -143,7 +143,7 @@ for (const language of ['es', 'en']) {
     assert.match(answer, /995451667/);
     assert.match(answer, /ficticios|fictional/);
     assert.match(answer, /simulacion: fondos insuficientes/);
-    assert.match(answer, /plin.*(pendiente|pending)/);
+    assert.match(answer, /plin.*(no esta disponible|not available)/);
     assert.match(answer, /no puede verificar|cannot verify/);
   });
 

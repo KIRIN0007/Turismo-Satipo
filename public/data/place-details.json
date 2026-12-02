@@ -1,0 +1,168 @@
+{
+  "updatedAt": "2026-12-02",
+  "note": "Las coordenadas identifican recursos documentados, no garantizan un acceso vehicular hasta el punto. Los datos históricos del IIAP se distinguen en la fuente y deben contrastarse localmente. Las paradas sin coordenadas conservan la búsqueda por nombre.",
+  "places": [
+    {
+      "name": "Plaza de Armas de Satipo",
+      "aliases": ["Plaza Principal de Satipo", "Plaza Mayor de Satipo", "Plaza Cívica de Satipo"],
+      "district": "Satipo",
+      "description": "Espacio cívico del centro de Satipo, rodeado de jardines y monumentos. Es un punto de encuentro para comenzar los recorridos del boletín. Aunque figure dentro de otro recorrido, esta plaza está en el distrito de Satipo. Su ubicación procede del inventario histórico del IIAP.",
+      "sourceUrl": "https://www.iiap.gob.pe/Archivos/publicaciones/Publicacion_1513.pdf#page=95",
+      "sourceTitle": "IIAP – DEVIDA – Municipalidad de Satipo: inventario turístico, ficha 001, p. 95",
+      "coordinates": {
+        "lat": -11.252968,
+        "lng": -74.636758,
+        "verified": true,
+        "kind": "attraction",
+        "sourceUrl": "https://www.iiap.gob.pe/Archivos/publicaciones/Publicacion_1513.pdf#page=95",
+        "sourceTitle": "IIAP: punto histórico UTM 18S 539648 / 8756025, convertido a WGS84; no es una entrada vehicular verificada",
+        "method": "Conversión de UTM 18 Sur a latitud/longitud; datum WGS84 documentado para el proyecto ZEE en Publicacion_1508.pdf, p. 20."
+      }
+    },
+    {
+      "name": "Catarata Tina de Piedra",
+      "aliases": ["Cascada Imperitaja", "Catarata Imperitaja", "Tina de Piedra", "Cascada Imperitaja (Tina de Piedra)"],
+      "district": "Pangoa",
+      "description": "También conocida como Imperitaja, es una caída de agua de unos 16 metros sobre una poza tallada en roca, en Pangoa. MINCETUR describe el acceso por Unión Chavini hasta la boletería y un tramo final de unos 300 metros a pie. Evita ingresar al remolino bajo la caída y confirma las condiciones del sendero con los responsables locales. El punto del mapa procede del inventario histórico del IIAP.",
+      "sourceUrl": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=4458",
+      "sourceTitle": "MINCETUR: Cascada Imperitaja (Tina de Piedra), ficha 4458",
+      "coordinates": {
+        "lat": -11.473329,
+        "lng": -74.560847,
+        "verified": true,
+        "kind": "attraction",
+        "sourceUrl": "https://www.iiap.gob.pe/Archivos/publicaciones/Publicacion_1513.pdf#page=123",
+        "sourceTitle": "IIAP: punto histórico UTM 18S 547897 / 8731647, convertido a WGS84; el último tramo se recorre a pie",
+        "method": "Conversión de UTM 18 Sur a latitud/longitud; datum WGS84 documentado para el proyecto ZEE en Publicacion_1508.pdf, p. 20."
+      }
+    },
+    {
+      "name": "Catarata Tsomontonari",
+      "aliases": ["Catarata de Tsomontonari", "Tsomontonari"],
+      "district": "Río Negro",
+      "description": "Conjunto de caídas de agua en el entorno de la comunidad nativa de Alto Tsomontonari. La ficha de MINCETUR propone el recorrido por Río Negro y Unión Capiri; el tramo final desde la comunidad hasta la catarata se hace a pie. Coordina la visita y el acceso con la comunidad.",
+      "sourceUrl": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=861",
+      "sourceTitle": "MINCETUR: Catarata Tsomontonari, ficha 861",
+      "coordinates": {
+        "lat": -11.028978,
+        "lng": -74.707462,
+        "verified": true,
+        "kind": "attraction",
+        "sourceUrl": "https://transparencia.mincetur.gob.pe/documentos/newweb/portals/0/transparencia/pmi/Anexo_4-CPS-CB-ZonaDesarrolloTuristico-17092025.pdf#page=24",
+        "sourceTitle": "MINCETUR: Anexo Zona de Desarrollo Turístico, septiembre de 2025, recurso 667 / ficha 861"
+      }
+    },
+    {
+      "name": "Catarata San Andrés",
+      "aliases": ["Cascada San Andrés", "Catarata de San Andrés"],
+      "district": "Coviriali",
+      "description": "Caída de agua de Coviriali rodeada de vegetación de selva alta, con senderos y escalinatas. MINCETUR describe el acceso desde Satipo por el anexo San Andrés. El estado de la trocha y la apertura dependen de las lluvias; confirma la visita antes de salir.",
+      "sourceUrl": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=13478",
+      "sourceTitle": "MINCETUR: Catarata San Andrés, ficha 13478",
+      "coordinates": {
+        "lat": -11.3303839,
+        "lng": -74.6886957,
+        "verified": true,
+        "kind": "attraction",
+        "sourceUrl": "https://transparencia.mincetur.gob.pe/documentos/newweb/portals/0/transparencia/pmi/Anexo_4-CPS-CB-ZonaDesarrolloTuristico-17092025.pdf#page=24",
+        "sourceTitle": "MINCETUR: Anexo Zona de Desarrollo Turístico, septiembre de 2025, recurso 663 / ficha 13478"
+      }
+    },
+    {
+      "name": "Laguna de Tuctuca",
+      "aliases": ["Laguna Tuctuca", "Tuctuca"],
+      "district": "Pampa Hermosa",
+      "description": "Laguna altoandina de Pampa Hermosa, cerca de Toldopampa, con paisajes de puna y posibilidades de observar aves. El recorrido desde Satipo atraviesa distintos pisos ecológicos y continúa por trocha. Lleva abrigo y confirma las condiciones de la vía y del tiempo con personas de la zona.",
+      "sourceUrl": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=6336",
+      "sourceTitle": "MINCETUR: Laguna de Tuctuca, ficha 6336",
+      "coordinates": {
+        "lat": -11.5785665,
+        "lng": -74.9935759,
+        "verified": true,
+        "kind": "attraction",
+        "sourceUrl": "https://transparencia.mincetur.gob.pe/documentos/newweb/portals/0/transparencia/pmi/Anexo_4-CPS-CB-ZonaDesarrolloTuristico-17092025.pdf#page=24",
+        "sourceTitle": "MINCETUR: Anexo Zona de Desarrollo Turístico, septiembre de 2025, recurso 666 / ficha 6336"
+      }
+    },
+    {
+      "name": "Piscina Natural de Betania",
+      "aliases": ["Piscinas Naturales de Betania", "Río Samaireni"],
+      "district": "Río Tambo",
+      "description": "Conjunto de pozas naturales rodeadas de bosque en el territorio de la comunidad nativa de Betania. El acceso descrito por MINCETUR combina carretera, transporte fluvial por el río Tambo y caminata. Una ruta para automóvil no representa el viaje completo: organiza el traslado y la visita con la comunidad o un operador local.",
+      "sourceUrl": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=13444",
+      "sourceTitle": "MINCETUR: Piscina Natural de Betania, ficha 13444",
+      "coordinates": {
+        "lat": -11.05956,
+        "lng": -73.776092,
+        "verified": true,
+        "kind": "attraction",
+        "sourceUrl": "https://transparencia.mincetur.gob.pe/documentos/newweb/portals/0/transparencia/pmi/Anexo_4-CPS-CB-ZonaDesarrolloTuristico-17092025.pdf#page=24",
+        "sourceTitle": "MINCETUR: Anexo Zona de Desarrollo Turístico, septiembre de 2025, recurso 668 / ficha 13444"
+      }
+    },
+    {
+      "name": "Plaza intercultural de Río Negro",
+      "aliases": ["Plaza de la Interculturalidad de Río Negro", "Plaza de la Intercultural de Río Negro", "Parque Intercultural de Río Negro"],
+      "district": "Río Negro",
+      "description": "Plaza cívica que representa el encuentro de las culturas amazónicas y andinas mediante una corona con plumas y un sombrero. Está en el núcleo urbano de Río Negro y sirve como parada cultural del recorrido del boletín.",
+      "sourceUrl": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=13411",
+      "sourceTitle": "MINCETUR: Plaza de la Interculturalidad de Río Negro, ficha 13411",
+      "coordinates": {
+        "lat": -11.20810606,
+        "lng": -74.65984694,
+        "verified": true,
+        "kind": "attraction",
+        "sourceUrl": "https://transparencia.mincetur.gob.pe/documentos/newweb/portals/0/transparencia/pmi/Anexo_4-CPS-CB-ZonaDesarrolloTuristico-14102025.pdf#page=23",
+        "sourceTitle": "MINCETUR: Anexo Zona de Desarrollo Turístico, octubre de 2025, recurso 698 / ficha 13411"
+      }
+    },
+    {
+      "name": "Petroglifos de Huanacaure",
+      "aliases": ["Petroglifo de Huanacaure", "Huanacaure"],
+      "district": "Satipo",
+      "description": "Roca con grabados junto al río Satipo, cerca del Puente Blanco y del centro poblado San Pedro. Se observan figuras humanas, círculos y otros motivos. Respeta el patrimonio: observa y fotografía sin tocar, pintar ni marcar los grabados, y coordina el ingreso al predio.",
+      "sourceUrl": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=855",
+      "sourceTitle": "MINCETUR: Petroglifos de Huanacaure, ficha 855",
+      "coordinates": {
+        "lat": -11.3026207,
+        "lng": -74.7119242,
+        "verified": true,
+        "kind": "attraction",
+        "sourceUrl": "https://transparencia.mincetur.gob.pe/documentos/newweb/portals/0/transparencia/pmi/Anexo_4-CPS-CB-ZonaDesarrolloTuristico-14102025.pdf#page=23",
+        "sourceTitle": "MINCETUR: Anexo Zona de Desarrollo Turístico, octubre de 2025, recurso 699 / ficha 855"
+      }
+    },
+    {
+      "name": "Plaza principal de Pangoa",
+      "aliases": ["Plaza Principal de San Martín de Pangoa", "Plaza Mayor de San Martín de Pangoa", "Plaza Cívica de San Martín de Pangoa"],
+      "district": "Pangoa",
+      "description": "Principal espacio cívico y cultural de San Martín de Pangoa, frente a la municipalidad. Sus jardines, esculturas y elementos amazónicos expresan la identidad local. La ficha de MINCETUR la sitúa en la calle 7 de Junio; utiliza la búsqueda por nombre para confirmar el punto de llegada.",
+      "sourceUrl": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=7608",
+      "sourceTitle": "MINCETUR: Plaza Principal de San Martín de Pangoa, ficha 7608"
+    },
+    {
+      "name": "Comunidad Nativa Yavirironi",
+      "aliases": ["Comunidad Nativa Asháninka Yavirironi", "Yavirironi"],
+      "district": "Río Negro",
+      "description": "Comunidad asháninka del distrito de Río Negro, con actividades artesanales, agrícolas y de turismo comunitario. Coordina la recepción antes de visitar y pide permiso antes de fotografiar a las personas o participar en actividades de la comunidad.",
+      "sourceUrl": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=13354",
+      "sourceTitle": "MINCETUR: Comunidad Nativa Asháninka Yavirironi, ficha 13354"
+    },
+    {
+      "name": "Catarata La Resistencia",
+      "aliases": ["Cataratas La Resistencia", "Cataratas de La Resistencia"],
+      "district": "Satipo",
+      "description": "Sistema de caídas de agua al que se accede desde Satipo por Paratushiali y un tramo a pie, según la guía de PROMPERÚ. Es una parada de naturaleza para observar el paisaje y tomar fotografías. Confirma el ingreso y las condiciones del sendero antes de la visita.",
+      "sourceUrl": "https://www.ytuqueplanes.com/rutas-cortas/junin/huancayo-la-belleza-de-las-aguas",
+      "sourceTitle": "PROMPERÚ – Y tú qué planes: Huancayo, la belleza de las aguas"
+    },
+    {
+      "name": "Mirador Cerro Satélite",
+      "aliases": ["Mirador del Cerro Satélite", "Cerro Satélite"],
+      "district": "Satipo",
+      "description": "Mirador de la ciudad de Satipo incluido en el inventario turístico y en el recorrido del boletín. Permite una parada para apreciar el paisaje urbano. La ubicación exacta de acceso todavía requiere comprobación; consulta la búsqueda por nombre y confirma localmente cómo subir.",
+      "sourceUrl": "https://transparencia.mincetur.gob.pe/documentos/newweb/portals/0/transparencia/pmi/Criterios_Priorizacion_Sector_ComercioExterior-Turismo.pdf#page=153",
+      "sourceTitle": "MINCETUR: relación de recursos turísticos inventariados, ficha 4455"
+    }
+  ]
+}

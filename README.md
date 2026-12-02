@@ -26,7 +26,7 @@ Publicación: [Turismo Satipo](https://turismo-satipo.onrender.com). Las cuentas
 
 **Importe mostrado: S/ 10 (PEN), sin periodo de suscripción definido.** Equivalencia orientativa: **US$ 2.89**, calculada con S/ 3.465 por dólar, tipo de cambio venta del 27 de noviembre de 2026, último dato válido consultado de la [serie PD04640PD del BCRP](https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/PD04640PD/html). El pago sigue siendo en soles; esta referencia fechada no fija el tipo de cambio de una operación bancaria.
 
-Tarjeta ofrece una demostración que no recibe datos reales ni realiza cargos. Yape muestra el número **995451667** para pago manual con verificación posterior. Plin está pendiente de configurar y no tiene destinatario confirmado. El estado inicial es «Pago por realizar»; no hay cobros automáticos. Seleccionar un método no activa Premium. La condición Premium procede de la base de datos validada por el servidor; el navegador no puede concedérsela.
+Tarjeta ofrece una demostración que no recibe datos reales ni realiza cargos. Yape muestra el número **995451667** para pago manual con verificación posterior. Plin no está disponible. El estado inicial es «Pago por realizar»; no hay cobros automáticos. Seleccionar un método no activa Premium. La condición Premium procede de la base de datos validada por el servidor; el navegador no puede concedérsela.
 
 La primera mascota básica se guarda con una operación atómica en PostgreSQL. Las preferencias y los recuerdos privados requieren iniciar sesión; guardar la guía pública permite consultar el material ya descargado cuando no hay internet.
 
@@ -104,3 +104,6 @@ Las páginas originales del boletín se conservan para consulta. Algunas imágen
 ## Verificación
 
 Ejecuta `npm test` para las pruebas configuradas del asistente y material multilingüe. La suite de cuentas puede ejecutarse directamente con `node --test tests/accounts.test.mjs`; comprueba sesión, permisos básicos/Premium, propiedad de recuerdos, origen de solicitudes, fotos y geocerca con un proveedor simulado. Las pruebas aisladas no reemplazan comprobar el correo real, permisos de cámara/GPS ni la configuración de producción.
+
+
+Actualización 02/12/2026: Yape incorpora QR, registro privado de operaciones y revisión por la administradora. La aprobación del ingreso activa Premium mediante una transacción de base de datos. Consulta `docs/PAGOS-YAPE.md`. Las fichas del catálogo y del chat abren información, mapa y rutas; consulta `docs/LUGARES-Y-RUTAS.md`.

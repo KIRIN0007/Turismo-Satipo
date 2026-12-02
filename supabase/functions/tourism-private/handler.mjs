@@ -29,6 +29,9 @@ function targetFor(request){
  if(!['GET','POST','PATCH','DELETE'].includes(method))throw new RequestError(405,'Método no permitido.');
  if([...url.searchParams.keys()].some(key=>!['resource','id'].includes(key))||url.searchParams.getAll('resource').length!==1||url.searchParams.getAll('id').length>1)throw new RequestError(400,'Los parámetros no son válidos.');
  const resource=url.searchParams.get('resource'),id=url.searchParams.get('id');
+ if(resource==='payments'&&['GET','POST'].includes(method)&&!url.searchParams.has('id'))return '/api/payments';
+ if(resource==='payment-admin'&&method==='GET'&&!url.searchParams.has('id'))return '/api/payments/admin';
+ if(resource==='payment-review'&&method==='POST'&&UUID.test(id||''))return '/api/payments/'+id+'/review';
  if(resource==='profile'&&method==='PATCH'&&!url.searchParams.has('id'))return '/api/account/profile';
  if(resource==='memories'){
   if(['GET','POST'].includes(method)&&!url.searchParams.has('id'))return '/api/memories';
